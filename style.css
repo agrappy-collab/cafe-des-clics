@@ -1,0 +1,527 @@
+/* =============================================================================
+   Le Café des Clics : feuille de style commune aux deux pages
+   Traduite de la maquette Claude Design (dossier ../maquette/)
+   ============================================================================= */
+
+/* --- 1. Variables : toutes les couleurs et tailles réutilisées ------------- */
+:root {
+  /* Couleurs de base */
+  --creme: #FBF5EC;
+  --blanc-casse: #FFFDF8;
+  --sable: #F3E4CF;
+  --bordure: #EADCC8;
+  --texte: #33261D;
+  --texte-doux: #5C4A3D;
+  --terracotta: #B4532F;      /* accent : boutons principaux */
+  --terracotta-fonce: #8A3B20;
+  --terracotta-titre: #A4472A;
+  --lien: #9A4426;
+  --lien-survol: #7A3519;
+  --sauge: #DCE5D3;
+  --sauge-fonce: #3E5B42;
+  --sauge-encre: #2F4733;
+
+  /* Une couleur par type de service (toujours doublée d'une étiquette écrite) */
+  --groupe-fond: #E6EDDF;     --groupe-bord: #C9D6BE;     --groupe-encre: #2F4733;
+  --demarches-fond: #FAE6DC;  --demarches-bord: #EEC9B6;  --demarches-encre: #8A3B20;
+  --smartphone-fond: #F6EAD7; --smartphone-bord: #E6D2B0; --smartphone-encre: #6B4A1F;
+
+  /* Typographie */
+  --police-texte: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --police-titre: 'Fraunces', Georgia, serif;
+
+  /* Mise en page */
+  --largeur-max: 1200px;
+  --marge: 32px;
+  --rayon: 28px;
+}
+
+/* --- 2. Base ----------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--creme);
+  color: var(--texte);
+  font-family: var(--police-texte);
+  font-size: 20px;
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-weight: 600;
+  line-height: 1.2;
+}
+h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.12; }
+h2 { font-size: clamp(30px, 3.4vw, 42px); }
+h3 { font-size: clamp(24px, 2.2vw, 28px); line-height: 1.25; }
+
+p { margin: 0; }
+
+a { color: var(--lien); }
+a:hover { color: var(--lien-survol); }
+
+/* Focus très visible pour la navigation au clavier */
+a:focus-visible, button:focus-visible {
+  outline: 4px solid var(--sauge-fonce);
+  outline-offset: 3px;
+}
+
+ul.sans-puces { list-style: none; margin: 0; padding: 0; }
+
+.conteneur {
+  max-width: var(--largeur-max);
+  margin: 0 auto;
+  padding-left: var(--marge);
+  padding-right: var(--marge);
+}
+
+.intro { font-size: 23px; color: var(--texte-doux); max-width: 34em; }
+
+/* Lien d'évitement : visible seulement au clavier, pour sauter le menu */
+.lien-evitement {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  padding: 12px 20px;
+  background: var(--blanc-casse);
+  border-radius: 12px;
+  font-weight: 700;
+  z-index: 10;
+}
+.lien-evitement:focus { left: 8px; }
+
+/* --- 3. En-tête et menu -------------------------------------------------------- */
+.entete {
+  background: var(--blanc-casse);
+  border-bottom: 2px solid var(--bordure);
+}
+.entete .conteneur {
+  padding-top: 18px;
+  padding-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  color: var(--texte);
+}
+.logo:hover { color: var(--texte); }
+.logo-icone {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--terracotta);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.logo-nom {
+  font-family: var(--police-titre);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.menu ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.menu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 14px;
+  color: var(--texte);
+  font-weight: 700;
+  text-decoration: none;
+}
+.menu a:hover { background: var(--sable); }
+.menu a[aria-current="page"] { background: var(--sauge); color: var(--sauge-encre); }
+
+/* Bouton « Menu » : caché sur ordinateur, visible sur mobile */
+.bouton-menu {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: 2px solid var(--sauge-fonce);
+  background: var(--sauge);
+  color: var(--sauge-encre);
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* --- 4. Boutons -------------------------------------------------------------- */
+.boutons { display: flex; flex-wrap: wrap; gap: 16px; }
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 0 32px;
+  border-radius: 999px;
+  font-size: 21px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: filter .15s, background .15s;
+}
+.bouton-principal { background: var(--terracotta); color: var(--blanc-casse); }
+.bouton-principal:hover { color: var(--blanc-casse); filter: brightness(.9); }
+.bouton-secondaire { border: 3px solid var(--terracotta); color: var(--terracotta-fonce); }
+.bouton-secondaire:hover { background: var(--sable); color: var(--terracotta-fonce); }
+
+.lien-fleche {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  font-weight: 700;
+  font-size: 21px;
+}
+
+/* Pastilles (« Café-atelier associatif », « Gratuit »...) */
+.pastille {
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--sauge);
+  color: var(--sauge-encre);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.liste-coches { display: flex; flex-wrap: wrap; gap: 12px 28px; font-weight: 700; }
+.liste-coches li { display: flex; align-items: center; gap: 10px; }
+
+.liste-atouts { display: flex; flex-wrap: wrap; gap: 12px; }
+.liste-atouts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--blanc-casse);
+  border: 2px solid var(--bordure);
+  font-weight: 700;
+}
+
+/* --- 5. Sections ------------------------------------------------------------- */
+.section { padding-top: 80px; padding-bottom: 80px; }
+.section-claire {
+  background: var(--blanc-casse);
+  border-top: 2px solid var(--bordure);
+  border-bottom: 2px solid var(--bordure);
+}
+.empile { display: flex; flex-direction: column; gap: 40px; }
+.titre-section { display: flex; flex-direction: column; gap: 10px; }
+.titre-section p { font-size: 22px; color: var(--texte-doux); }
+
+/* Accueil : bandeau principal */
+.hero {
+  padding-top: 64px;
+  padding-bottom: 80px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 56px;
+}
+.hero-texte {
+  flex: 1 1 480px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 26px;
+}
+.hero h1 span { color: var(--terracotta-titre); }
+
+.photo-a-venir {
+  flex: 1 1 440px;
+  min-width: 0;
+  margin: 0;
+  height: 480px;
+  border-radius: 32px;
+  background: var(--sable);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 32px;
+  text-align: center;
+}
+.photo-a-venir p { font-size: 18px; color: var(--texte-doux); max-width: 22em; }
+.photo-a-venir strong { color: var(--texte); }
+
+/* Cartes (services et ateliers) */
+.grille-cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 28px;
+}
+.carte {
+  border: 2px solid;
+  border-radius: var(--rayon);
+  padding: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.carte .lien-fleche { margin-top: auto; }
+.carte-icone {
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+  background: var(--blanc-casse);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.carte-horaire {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: var(--sauge-encre);
+}
+
+/* Les 3 familles de couleurs : une classe suffit à colorer une carte */
+.groupe     { background: var(--groupe-fond);     border-color: var(--groupe-bord);     --encre: var(--groupe-encre); }
+.demarches  { background: var(--demarches-fond);  border-color: var(--demarches-bord);  --encre: var(--demarches-encre); }
+.smartphone { background: var(--smartphone-fond); border-color: var(--smartphone-bord); --encre: var(--smartphone-encre); }
+
+/* Horaires et « Venir nous voir » */
+.deux-blocs { display: flex; flex-wrap: wrap; gap: 28px; }
+.bloc {
+  flex: 1 1 460px;
+  min-width: 0;
+  border-radius: var(--rayon);
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+.bloc-sauge { background: var(--sauge); }
+.bloc-sauge h2 { color: var(--sauge-encre); }
+.bloc-clair { background: var(--blanc-casse); border: 2px solid var(--bordure); }
+
+.horaires { width: 100%; border-collapse: collapse; font-size: 22px; }
+.horaires tr + tr { border-top: 2px solid #BFCEB4; }
+.horaires th { text-align: left; padding: 14px 0; font-weight: 700; }
+.horaires td { text-align: right; padding: 14px 0; }
+.note-sauge { color: var(--sauge-encre); font-weight: 700; }
+
+.coordonnee { display: flex; gap: 14px; font-size: 22px; }
+.coordonnee svg { flex-shrink: 0; margin-top: 2px; }
+
+/* --- 6. Page Ateliers ------------------------------------------------------- */
+.entete-page {
+  padding-top: 56px;
+  padding-bottom: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.semaine-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+.legende { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 18px; font-weight: 700; }
+.legende li { display: flex; align-items: center; gap: 8px; }
+.legende span { width: 22px; height: 22px; border-radius: 7px; border: 2px solid; }
+.legende .groupe { border-color: #8FA785; }
+.legende .demarches { border-color: #D49A7E; }
+.legende .smartphone { border-color: #C9A970; }
+
+.semaine {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+.jour { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.jour h3 {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--sauge-fonce);
+  color: var(--creme);
+  font-family: var(--police-texte);
+  font-size: 21px;
+  font-weight: 700;
+  text-align: center;
+}
+.creneau {
+  padding: 14px 16px;
+  border-width: 2px;          /* pas « border: 2px solid » : ça écraserait la couleur */
+  border-style: solid;        /* de bordure donnée par .groupe, .demarches...     */
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.creneau-heure { font-weight: 700; color: var(--encre); font-size: 18px; }
+.creneau-titre { font-size: 19px; line-height: 1.35; }
+.note-fermeture { font-size: 19px; color: var(--texte-doux); }
+.note-fermeture strong { color: var(--texte); }
+
+.atelier { padding: 30px; gap: 14px; }
+.atelier .categorie {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--blanc-casse);
+  color: var(--encre);
+  font-size: 17px;
+  font-weight: 700;
+}
+.atelier p { flex-grow: 1; }
+.atelier dl {
+  margin: 4px 0 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 2px solid;
+  border-color: inherit;
+}
+.atelier dl div { display: flex; align-items: center; gap: 10px; }
+.atelier dl svg { stroke: var(--encre); flex-shrink: 0; }
+.atelier dt { font-weight: 700; }
+.atelier dd { margin: 0; }
+.atelier .inscription { font-weight: 700; color: var(--encre); }
+
+.inscription-bloc {
+  background: var(--sauge);
+  border-radius: var(--rayon);
+  padding: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.inscription-bloc h2 { color: var(--sauge-encre); }
+.inscription-bloc > div > p { font-size: 22px; }
+.etapes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+.etape {
+  background: var(--blanc-casse);
+  border-radius: 22px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.etape-titre { display: flex; align-items: center; gap: 12px; font-size: 23px; font-weight: 700; }
+.etape-numero {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--sauge-fonce);
+  color: var(--creme);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  flex-shrink: 0;
+}
+
+/* --- 7. Pied de page ------------------------------------------------------- */
+.pied { background: var(--sauge-fonce); color: var(--creme); }
+.pied a { color: var(--creme); font-weight: 700; }
+.pied a:hover { color: var(--blanc-casse); }
+.pied .conteneur {
+  padding-top: 56px;
+  padding-bottom: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+.pied-colonnes { display: flex; flex-wrap: wrap; gap: 40px 64px; }
+.pied-presentation { flex: 2 1 320px; display: flex; flex-direction: column; gap: 10px; }
+.pied-presentation p:first-child { font-family: var(--police-titre); font-size: 28px; font-weight: 600; }
+.pied-presentation p + p { max-width: 24em; }
+.pied nav { flex: 1 1 200px; }
+.pied nav ul { display: flex; flex-direction: column; gap: 6px; }
+.pied-contact { flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px; }
+.pied-mentions {
+  padding-top: 24px;
+  border-top: 2px solid #5E7A5F;
+  font-size: 18px;
+}
+.pied-mentions a { font-weight: 400; }
+
+/* --- 8. Mobile (écrans de moins de 760 px) --------------------------------- */
+@media (max-width: 760px) {
+  :root { --marge: 20px; --rayon: 24px; }
+  body { font-size: 19px; }
+  .intro { font-size: 20px; }
+
+  .logo-icone { width: 46px; height: 46px; border-radius: 14px; }
+  .logo-nom { font-size: 21px; line-height: 1.15; max-width: 5em; } /* « Le Café / des Clics » sur 2 lignes */
+  .entete .conteneur { padding-top: 14px; padding-bottom: 14px; gap: 12px; }
+  .logo { gap: 10px; }
+
+  /* Le menu se replie derrière le bouton « Menu » (seulement si JavaScript marche) */
+  .js .bouton-menu { display: inline-flex; }
+  .js .menu { display: none; width: 100%; }
+  .js .menu.ouvert { display: block; }
+  .menu ul { flex-direction: column; }
+  .menu a { width: 100%; }
+
+  /* Les boutons prennent toute la largeur : plus faciles à toucher */
+  .boutons { flex-direction: column; width: 100%; gap: 12px; }
+  .bouton { width: 100%; padding: 0 20px; }
+  .liste-coches { flex-direction: column; gap: 6px; }
+
+  .section { padding-top: 44px; padding-bottom: 44px; }
+  .hero { padding-top: 32px; padding-bottom: 40px; gap: 20px; }
+  .hero-texte { gap: 20px; }
+  .photo-a-venir { height: 260px; border-radius: 24px; padding: 20px; }
+  .photo-a-venir svg { width: 170px; height: auto; }
+  .photo-a-venir .detail { display: none; }
+
+  .grille-cartes { grid-template-columns: 1fr; gap: 20px; }
+  .carte { padding: 24px; gap: 12px; }
+  .carte-icone { width: 64px; height: 64px; border-radius: 18px; }
+  .lien-fleche { font-size: 20px; }
+
+  .bloc { padding: 26px 24px; gap: 16px; }
+  .horaires, .coordonnee { font-size: 20px; }
+
+  .entete-page { padding-top: 28px; padding-bottom: 36px; gap: 16px; }
+  .semaine { grid-template-columns: 1fr; gap: 18px; }
+  .jour h3 { text-align: left; padding: 8px 16px; font-size: 20px; }
+
+  .inscription-bloc { padding: 26px 24px; }
+  .pied .conteneur { padding-top: 40px; padding-bottom: 28px; gap: 24px; }
+  .pied-colonnes { flex-direction: column; gap: 24px; }
+  .pied nav a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* Entre mobile et ordinateur : calendrier sur 2 colonnes plutôt que 5 colonnes étroites */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .semaine { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

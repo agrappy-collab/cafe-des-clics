@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le Café des Clics, café-atelier numérique à Limoges</title>
+  <meta name="description" content="Café-atelier associatif à Limoges : ateliers gratuits pour apprendre l'ordinateur, aide aux démarches en ligne et permanence smartphone.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="menu.js"></script>
+</head>
+<body>
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+<header class="entete">
+  <div class="conteneur">
+    <a class="logo" href="index.html">
+      <span class="logo-icone">
+        <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FFFDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5"/></svg>
+      </span>
+      <span class="logo-nom">Le Café des Clics</span>
+    </a>
+    <button class="bouton-menu" type="button" aria-expanded="false" aria-controls="menu-principal">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+    <nav class="menu" id="menu-principal" aria-label="Menu principal">
+      <ul class="sans-puces">
+        <li><a href="index.html" aria-current="page">Accueil</a></li>
+        <li><a href="ateliers.html">Ateliers</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+
+  <!-- Bandeau principal -->
+  <section class="conteneur hero">
+    <div class="hero-texte">
+      <p class="pastille">Café-atelier associatif à Limoges</p>
+      <h1>Un bon café, et quelqu’un pour vous aider <span>avec le numérique.</span></h1>
+      <p class="intro">Ordinateur, téléphone, démarches en ligne : venez avec vos questions. Nos bénévoles prennent le temps de vous expliquer, sans jargon et sans jugement.</p>
+      <div class="boutons">
+        <a class="bouton bouton-principal" href="#venir">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+          Venir nous voir
+        </a>
+        <a class="bouton bouton-secondaire" href="ateliers.html">Voir les ateliers</a>
+      </div>
+      <ul class="sans-puces liste-coches">
+        <li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3E5B42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Gratuit</li>
+        <li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3E5B42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Sans rendez-vous</li>
+        <li><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3E5B42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Le café est offert</li>
+      </ul>
+    </div>
+    <!-- À FAIRE : remplacer ce bloc par une vraie photo (<img src="..." alt="...">) -->
+    <figure class="photo-a-venir" role="img" aria-label="Emplacement photo : une bénévole aide un monsieur à utiliser sa tablette, autour d’un café">
+      <svg aria-hidden="true" width="220" height="150" viewBox="0 0 220 150" fill="none" stroke="#B4532F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="62" cy="42" r="17"/><path d="M32 112c2-24 14-38 30-38s28 14 30 38"/><circle cx="158" cy="42" r="17"/><path d="M128 112c2-24 14-38 30-38s28 14 30 38"/><path d="M14 112h192"/><rect x="92" y="86" width="36" height="26" rx="4"/><path d="M176 98h16v8a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-8z" stroke="#3E5B42"/><path d="M184 86c0-4 3-4 3-8" stroke="#3E5B42"/></svg>
+      <p><strong>Photo d’ambiance à venir</strong><span class="detail"><br>Une bénévole aide un monsieur à utiliser sa tablette, autour d’un café.</span></p>
+    </figure>
+  </section>
+
+  <!-- Les 3 services -->
+  <section class="section section-claire" aria-labelledby="services-titre">
+    <div class="conteneur empile">
+      <div class="titre-section">
+        <h2 id="services-titre">Ce que nous vous proposons</h2>
+        <p>Trois façons de vous accompagner, à votre rythme.</p>
+      </div>
+      <div class="grille-cartes">
+
+        <article class="carte groupe">
+          <span class="carte-icone"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2F4733" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg></span>
+          <h3>Ateliers débutants</h3>
+          <p>Apprendre les bases en petit groupe : allumer l’ordinateur, envoyer un e-mail, ranger ses photos. Ici, il n’y a pas de question bête.</p>
+          <p class="carte-horaire"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Mardi et jeudi après-midi</p>
+          <a class="lien-fleche" href="ateliers.html">Voir les ateliers<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </article>
+
+        <article class="carte demarches">
+          <span class="carte-icone"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#8A3B20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13l2 2 4-4"/></svg></span>
+          <h3>Aide aux démarches en ligne</h3>
+          <p>Impôts, retraite, CAF, rendez-vous médical : nous remplissons vos démarches ensemble, pas à pas. Pensez à apporter vos papiers.</p>
+          <p class="carte-horaire"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Mercredi après-midi</p>
+          <a class="lien-fleche" href="ateliers.html#tous-les-ateliers">Comment ça se passe<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </article>
+
+        <article class="carte smartphone">
+          <span class="carte-icone"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#6B4A1F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></span>
+          <h3>Permanence smartphone</h3>
+          <p>Votre téléphone vous joue des tours ? Apportez-le : réglages, messages, photos, appels vidéo avec vos proches.</p>
+          <p class="carte-horaire"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Samedi matin</p>
+          <a class="lien-fleche" href="ateliers.html#tous-les-ateliers">En savoir plus<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Horaires et adresse -->
+  <section id="venir" class="conteneur section deux-blocs" aria-labelledby="horaires-titre">
+    <div class="bloc bloc-sauge">
+      <h2 id="horaires-titre">Nos horaires</h2>
+      <table class="horaires">
+        <tbody>
+          <tr><th scope="row">Lundi</th><td>Fermé</td></tr>
+          <tr><th scope="row">Mardi au vendredi</th><td>14 h à 18 h</td></tr>
+          <tr><th scope="row">Samedi</th><td>9 h 30 à 12 h 30</td></tr>
+          <tr><th scope="row">Dimanche</th><td>Fermé</td></tr>
+        </tbody>
+      </table>
+      <p class="note-sauge">Sans rendez-vous, entrez simplement.</p>
+    </div>
+    <div class="bloc bloc-clair">
+      <h2>Venir nous voir</h2>
+      <!-- À COMPLÉTER : adresse et téléphone réels -->
+      <p class="coordonnee"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#B4532F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>[ADRESSE]<br>87000 Limoges</span></p>
+      <p class="coordonnee"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#B4532F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>05 55 [À COMPLÉTER]</span></p>
+      <!-- À COMPLÉTER : remplacer # par tel:+335XXXXXXXX pour lancer l'appel sur mobile -->
+      <a class="bouton bouton-principal" href="#">Nous appeler</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="pied">
+  <div class="conteneur">
+    <div class="pied-colonnes">
+      <div class="pied-presentation">
+        <p>Le Café des Clics</p>
+        <p>Café-atelier associatif à Limoges. On y boit un café, et on apprend le numérique ensemble.</p>
+      </div>
+      <nav aria-label="Pied de page">
+        <ul class="sans-puces">
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="ateliers.html">Ateliers</a></li>
+        </ul>
+      </nav>
+      <div class="pied-contact">
+        <p><strong>Nous trouver</strong></p>
+        <p>[ADRESSE], 87000 Limoges</p>
+        <p>05 55 [À COMPLÉTER]</p>
+        <p>Du mardi au samedi</p>
+      </div>
+    </div>
+    <p class="pied-mentions">© 2026 Le Café des Clics · <a href="#">Mentions légales</a> · <a href="#">Accessibilité</a></p>
+  </div>
+</footer>
+</body>
+</html>
