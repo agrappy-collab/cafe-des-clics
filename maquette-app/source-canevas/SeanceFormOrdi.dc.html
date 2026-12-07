@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Modifier une séance, ordinateur</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap">
+<style>
+body{margin:0;background:#FBF5EC}
+a{color:#B4532F}a:hover{color:#8E3F22}
+input,button,select,textarea{font-family:inherit}
+input[type=radio]{width:26px;height:26px;margin:0;accent-color:#3E5B42;flex:none}
+</style>
+</helmet>
+<div style="width: 1280px; min-height: 1380px; box-sizing: border-box; background: #FBF5EC; color: #33261D; font-family: 'Atkinson Hyperlegible', Arial, sans-serif; font-size: 20px; line-height: 1.45">
+
+<header style="background: #FFFFFF; border-bottom: 2px solid #E8DCCB">
+  <div style="max-width: 1160px; margin: 0 auto; padding: 18px 0; display: flex; align-items: center; gap: 32px">
+    <a href="AteliersOrdi.dc.html" style="font-family: Fraunces, Georgia, serif; font-weight: 700; font-size: 28px; color: #33261D; text-decoration: none; white-space: nowrap">Le Café des Clics</a>
+    <nav aria-label="Menu principal" style="display: flex; gap: 8px; flex-grow: 1">
+      <a href="#" style="display: inline-flex; align-items: center; height: 52px; padding: 0 20px; border-radius: 999px; color: #33261D; font-size: 20px; text-decoration: none">Accueil</a>
+      <a href="AteliersOrdi.dc.html" style="display: inline-flex; align-items: center; height: 52px; padding: 0 20px; border-radius: 999px; color: #33261D; font-size: 20px; text-decoration: none">Ateliers</a>
+      <a href="BenevoleOrdi.dc.html" aria-current="page" style="display: inline-flex; align-items: center; height: 52px; padding: 0 20px; border-radius: 999px; background: #E2EBE1; color: #2F4733; font-weight: 700; font-size: 20px; text-decoration: none; border: 2px solid #3E5B42">Espace bénévole</a>
+    </nav>
+    <p style="margin: 0; font-size: 19px; color: #5C4A3D; text-align: right; line-height: 1.25">Bénévole :<br><strong style="color: #33261D">Marc Leroy</strong></p>
+    <a href="#" style="display: inline-flex; align-items: center; gap: 10px; height: 64px; padding: 0 26px; border-radius: 999px; background: #33261D; color: #FFFFFF; font-weight: 700; font-size: 21px; text-decoration: none; white-space: nowrap">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>
+      Se déconnecter
+    </a>
+  </div>
+</header>
+
+<main style="max-width: 1160px; margin: 0 auto; padding: 40px 0 64px; display: flex; flex-direction: column; gap: 24px">
+  <a href="BenevoleOrdi.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; font-size: 20px; color: #33261D; text-decoration: none">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    Retour aux séances
+  </a>
+  <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 700; font-size: 46px; line-height: 1.1">Modifier la séance</h1>
+
+  <form style="background: #FFFFFF; border: 2px solid #E8DCCB; border-radius: 24px; padding: 36px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px">
+      <div style="display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="titre" style="font-weight: 700; font-size: 21px">Titre</label>
+          <input id="titre" type="text" value="Faire ses courses en ligne" style="height: 64px; box-sizing: border-box; padding: 0 18px; border: 2px solid #7A6A5D; border-radius: 14px; background: #FFFFFF; color: #33261D; font-size: 21px">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="desc" style="font-weight: 700; font-size: 21px">Description</label>
+          <textarea id="desc" rows="4" style="box-sizing: border-box; padding: 14px 18px; border: 2px solid #7A6A5D; border-radius: 14px; background: #FFFFFF; color: #33261D; font-size: 21px; line-height: 1.4; resize: vertical">Choisir un site, remplir son panier et payer sans risque. On s'entraîne ensemble sur un vrai site.</textarea>
+        </div>
+        <fieldset style="margin: 0; padding: 0; border: none; display: flex; flex-direction: column; gap: 10px">
+          <legend style="padding: 0; margin-bottom: 10px; font-weight: 700; font-size: 21px">Catégorie</legend>
+          <label style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 16px; border: 3px solid #B4532F; border-radius: 14px; background: #F6E3D9; font-size: 21px; font-weight: 700"><input type="radio" name="cat" checked><span style="width: 14px; height: 14px; border-radius: 50%; background: #B4532F"></span>Atelier en groupe</label>
+          <label style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 16px; border: 2px solid #C9B8A3; border-radius: 14px; font-size: 21px"><input type="radio" name="cat"><span style="width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 14px solid #3E5B42"></span>Démarches</label>
+          <label style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 16px; border: 2px solid #C9B8A3; border-radius: 14px; font-size: 21px"><input type="radio" name="cat"><span style="width: 14px; height: 14px; border-radius: 3px; background: #2F5F82"></span>Smartphone</label>
+        </fieldset>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 24px">
+        <fieldset style="margin: 0; padding: 0; border: none; display: flex; flex-direction: column; gap: 10px">
+          <legend style="padding: 0; margin-bottom: 10px; font-weight: 700; font-size: 21px">Niveau</legend>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px">
+            <label style="display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 12px; border: 2px solid #C9B8A3; border-radius: 14px; font-size: 19px"><input type="radio" name="niv">Débutant</label>
+            <label style="display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 12px; border: 2px solid #C9B8A3; border-radius: 14px; font-size: 19px"><input type="radio" name="niv">Intermédiaire</label>
+            <label style="display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 12px; border: 3px solid #3E5B42; border-radius: 14px; background: #E2EBE1; font-size: 19px; font-weight: 700"><input type="radio" name="niv" checked>Tous niveaux</label>
+          </div>
+        </fieldset>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="date" style="font-weight: 700; font-size: 21px">Date</label>
+          <input id="date" type="text" value="vendredi 22/01/2027" style="height: 64px; box-sizing: border-box; padding: 0 18px; border: 3px solid #B4532F; border-radius: 14px; background: #FFFFFF; color: #33261D; font-size: 21px">
+          <p style="margin: 0; font-size: 19px; color: #5C4A3D">Avant : vendredi 15/01/2027</p>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="heure" style="font-weight: 700; font-size: 21px">Heure</label>
+            <input id="heure" type="text" value="14 h 00" style="height: 64px; box-sizing: border-box; padding: 0 14px; border: 2px solid #7A6A5D; border-radius: 14px; background: #FFFFFF; color: #33261D; font-size: 21px; min-width: 0">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="duree" style="font-weight: 700; font-size: 21px">Durée</label>
+            <select id="duree" style="height: 64px; box-sizing: border-box; padding: 0 10px; border: 2px solid #7A6A5D; border-radius: 14px; background: #FFFFFF; color: #33261D; font-size: 21px; min-width: 0"><option>1 h</option><option>1 h 30</option><option selected>2 h</option></select>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="places" style="font-weight: 700; font-size: 21px">Places</label>
+            <input id="places" type="number" value="6" min="1" style="height: 64px; box-sizing: border-box; padding: 0 14px; border: 2px solid #7A6A5D; border-radius: 14px; background: #FFFFFF; color: #33261D; font-size: 21px; min-width: 0">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div role="alert" style="background: #FFF4E5; border: 3px solid #B4532F; border-radius: 18px; padding: 22px 24px; display: flex; align-items: center; gap: 20px">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#8E3F22" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 3.5L2.5 20h19L12 3.5z"></path><path d="M12 10v4.5"></path><path d="M12 17.2v.3"></path></svg>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <p style="margin: 0; font-weight: 700; font-size: 22px">4 personnes sont inscrites à cette séance. Pensez à les prévenir.</p>
+        <p style="margin: 0; font-size: 19px; color: #5C4A3D">Vous déplacez la séance du vendredi 15 au vendredi 22 janvier.</p>
+      </div>
+      <button type="submit" style="flex: none; height: 64px; padding: 0 30px; border-radius: 999px; border: none; background: #3E5B42; color: #FFFFFF; font-weight: 700; font-size: 22px">Confirmer</button>
+      <a href="BenevoleOrdi.dc.html" style="flex: none; display: inline-flex; align-items: center; height: 64px; padding: 0 30px; box-sizing: border-box; border-radius: 999px; border: 3px solid #33261D; color: #33261D; font-weight: 700; font-size: 22px; text-decoration: none">Annuler</a>
+    </div>
+  </form>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1380}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

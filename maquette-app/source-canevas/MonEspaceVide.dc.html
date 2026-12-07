@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mon espace vide, mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap">
+<style>
+body{margin:0;background:#FBF5EC}
+a{color:#B4532F}a:hover{color:#8E3F22}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1080px; box-sizing: border-box; background: #FBF5EC; color: #33261D; font-family: 'Atkinson Hyperlegible', Arial, sans-serif; font-size: 20px; line-height: 1.45">
+
+<header style="background: #FFFFFF; border-bottom: 2px solid #E8DCCB; padding: 16px 20px 12px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <a href="Main.dc.html" style="font-family: Fraunces, Georgia, serif; font-weight: 700; font-size: 24px; line-height: 1.1; color: #33261D; text-decoration: none">Le Café<br>des Clics</a>
+    <a href="#" style="display: inline-flex; align-items: center; gap: 8px; height: 56px; padding: 0 18px; border-radius: 999px; background: #33261D; color: #FFFFFF; font-weight: 700; font-size: 19px; text-decoration: none; white-space: nowrap">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>
+      Se déconnecter
+    </a>
+  </div>
+  <p style="margin: 0; font-size: 19px; color: #5C4A3D">Vous êtes connectée : <strong style="color: #33261D">Jeanne Dupont</strong></p>
+  <nav aria-label="Menu principal" style="display: flex; gap: 8px; flex-wrap: wrap">
+    <a href="#" style="display: inline-flex; align-items: center; height: 48px; padding: 0 16px; border-radius: 999px; color: #33261D; font-size: 19px; text-decoration: none; border: 2px solid #E8DCCB">Accueil</a>
+    <a href="Main.dc.html" style="display: inline-flex; align-items: center; height: 48px; padding: 0 16px; border-radius: 999px; color: #33261D; font-size: 19px; text-decoration: none; border: 2px solid #E8DCCB">Ateliers</a>
+    <a href="MonEspace.dc.html" aria-current="page" style="display: inline-flex; align-items: center; height: 48px; padding: 0 16px; border-radius: 999px; background: #F6E3D9; color: #8E3F22; font-weight: 700; font-size: 19px; text-decoration: none; border: 2px solid #B4532F">Mon espace</a>
+  </nav>
+</header>
+
+<main style="padding: 28px 20px 48px; display: flex; flex-direction: column; gap: 24px">
+  <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 700; font-size: 38px; line-height: 1.15">Bonjour Jeanne</h1>
+
+  <div style="background: #FFFFFF; border: 2px dashed #C9B8A3; border-radius: 22px; padding: 32px 22px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#B4532F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"></rect><path d="M3.5 10h17"></path><path d="M8 3v4"></path><path d="M16 3v4"></path></svg>
+    <p style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 26px; line-height: 1.25">Vous n'êtes inscrit à aucun atelier</p>
+    <p style="margin: 0; font-size: 20px">Choisissez un atelier qui vous plaît. Il suffit d'un geste pour vous inscrire.</p>
+    <a href="Main.dc.html" style="align-self: stretch; display: flex; align-items: center; justify-content: center; height: 64px; border-radius: 999px; background: #B4532F; color: #FFFFFF; font-weight: 700; font-size: 22px; text-decoration: none">Voir les ateliers</a>
+  </div>
+
+  <div style="background: #E2EBE1; border-radius: 18px; padding: 16px 18px">
+    <p style="margin: 0; font-size: 20px"><strong>Pas besoin de vous inscrire</strong> pour les permanences du mercredi, du vendredi et du samedi.</p>
+  </div>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Espace bénévole, mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap">
+<style>
+body{margin:0;background:#FBF5EC}
+a{color:#B4532F}a:hover{color:#8E3F22}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 2400px; box-sizing: border-box; background: #FBF5EC; color: #33261D; font-family: 'Atkinson Hyperlegible', Arial, sans-serif; font-size: 20px; line-height: 1.45">
+
+<header style="background: #FFFFFF; border-bottom: 2px solid #E8DCCB; padding: 16px 20px 12px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <a href="Main.dc.html" style="font-family: Fraunces, Georgia, serif; font-weight: 700; font-size: 24px; line-height: 1.1; color: #33261D; text-decoration: none">Le Café<br>des Clics</a>
+    <a href="#" style="display: inline-flex; align-items: center; gap: 8px; height: 56px; padding: 0 18px; border-radius: 999px; background: #33261D; color: #FFFFFF; font-weight: 700; font-size: 19px; text-decoration: none; white-space: nowrap">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>
+      Se déconnecter
+    </a>
+  </div>
+  <p style="margin: 0; font-size: 19px; color: #5C4A3D">Connecté comme bénévole : <strong style="color: #33261D">Marc Leroy</strong></p>
+  <nav aria-label="Menu principal" style="display: flex; gap: 8px; flex-wrap: wrap">
+    <a href="#" style="display: inline-flex; align-items: center; height: 48px; padding: 0 16px; border-radius: 999px; color: #33261D; font-size: 19px; text-decoration: none; border: 2px solid #E8DCCB">Accueil</a>
+    <a href="Main.dc.html" style="display: inline-flex; align-items: center; height: 48px; padding: 0 16px; border-radius: 999px; color: #33261D; font-size: 19px; text-decoration: none; border: 2px solid #E8DCCB">Ateliers</a>
+    <a href="Benevole.dc.html" aria-current="page" style="display: inline-flex; align-items: center; height: 48px; padding: 0 16px; border-radius: 999px; background: #E2EBE1; color: #2F4733; font-weight: 700; font-size: 19px; text-decoration: none; border: 2px solid #3E5B42">Espace bénévole</a>
+  </nav>
+</header>
+
+<main style="padding: 28px 20px 48px; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 700; font-size: 36px; line-height: 1.15">Espace bénévole</h1>
+    <p style="margin: 0; font-size: 21px">Bonjour Marc. Voici les séances à venir.</p>
+  </div>
+  <a href="SeanceForm.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 64px; border-radius: 999px; background: #3E5B42; color: #FFFFFF; font-weight: 700; font-size: 22px; text-decoration: none">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+    Créer une séance
+  </a>
+
+  <section style="display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 26px; padding-bottom: 8px; border-bottom: 3px solid #33261D">Mardi 12 janvier</h2>
+    <article style="background: #FFFFFF; border: 2px solid #E8DCCB; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+      <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; background: #F6E3D9; color: #8E3F22; font-weight: 700; font-size: 18px"><span style="width: 12px; height: 12px; border-radius: 50%; background: #B4532F"></span>Atelier en groupe</span>
+      <h3 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 24px; line-height: 1.2">Découvrir sa tablette</h3>
+      <p style="margin: 0; font-size: 20px">14 h · 1 h 30 · débutant</p>
+      <p style="margin: 0; font-weight: 700; font-size: 21px">3 inscrits sur 6</p>
+      <div style="display: flex; gap: 10px">
+        <a href="SeanceForm.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 999px; border: 2px solid #33261D; color: #33261D; font-weight: 700; font-size: 20px; text-decoration: none">Modifier</a>
+        <a href="#" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 999px; border: 2px solid #9B2C1F; color: #9B2C1F; font-weight: 700; font-size: 20px; text-decoration: none">Supprimer</a>
+      </div>
+    </article>
+    <article style="background: #FFFFFF; border: 2px solid #E8DCCB; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+      <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; background: #DDE8F0; color: #234A66; font-weight: 700; font-size: 18px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #2F5F82"></span>Smartphone</span>
+      <h3 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 24px; line-height: 1.2">Envoyer des photos à ses petits-enfants</h3>
+      <p style="margin: 0; font-size: 20px">16 h · 1 h · débutant</p>
+      <p style="margin: 0; font-weight: 700; font-size: 21px">6 inscrits sur 6 <span style="display: inline-block; margin-left: 6px; padding: 0 10px; border-radius: 999px; background: #E9E3DA; color: #4F4339; font-size: 18px">Complet</span></p>
+      <div style="display: flex; gap: 10px">
+        <a href="SeanceForm.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 999px; border: 2px solid #33261D; color: #33261D; font-weight: 700; font-size: 20px; text-decoration: none">Modifier</a>
+        <a href="#" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 999px; border: 2px solid #9B2C1F; color: #9B2C1F; font-weight: 700; font-size: 20px; text-decoration: none">Supprimer</a>
+      </div>
+    </article>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 26px; padding-bottom: 8px; border-bottom: 3px solid #33261D">Jeudi 14 janvier</h2>
+    <article style="background: #FFFFFF; border: 2px solid #E8DCCB; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+      <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; background: #E2EBE1; color: #2F4733; font-weight: 700; font-size: 18px"><span style="width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 12px solid #3E5B42"></span>Démarches</span>
+      <h3 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 24px; line-height: 1.2">Prendre rendez-vous chez le médecin en ligne</h3>
+      <p style="margin: 0; font-size: 20px">10 h · 1 h 30 · intermédiaire</p>
+      <p style="margin: 0; font-weight: 700; font-size: 21px">6 inscrits sur 8</p>
+      <div style="display: flex; gap: 10px">
+        <a href="SeanceForm.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 999px; border: 2px solid #33261D; color: #33261D; font-weight: 700; font-size: 20px; text-decoration: none">Modifier</a>
+        <a href="#" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 999px; border: 2px solid #9B2C1F; color: #9B2C1F; font-weight: 700; font-size: 20px; text-decoration: none">Supprimer</a>
+      </div>
+    </article>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 26px; padding-bottom: 8px; border-bottom: 3px solid #33261D">Vendredi 15 janvier</h2>
+    <article style="background: #FFFFFF; border: 2px solid #E8DCCB; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+      <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; background: #F6E3D9; color: #8E3F22; font-weight: 700; font-size: 18px"><span style="width: 12px; height: 12px; border-radius: 50%; background: #B4532F"></span>Atelier en groupe</span>
+      <h3 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 24px; line-height: 1.2">Faire ses courses en ligne</h3>
+      <p style="margin: 0; font-size: 20px">14 h · 2 h · tous niveaux</p>
+      <p style="margin: 0; font-weight: 700; font-size: 21px">4 inscrits sur 6</p>
+      <div style="display: flex; gap: 10px">
+        <a href="SeanceForm.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 999px; border: 2px solid #33261D; color: #33261D; font-weight: 700; font-size: 20px; text-decoration: none">Modifier</a>
+        <a href="AlerteSuppression.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 999px; border: 2px solid #9B2C1F; color: #9B2C1F; font-weight: 700; font-size: 20px; text-decoration: none">Supprimer</a>
+      </div>
+    </article>
+  </section>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2400}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
