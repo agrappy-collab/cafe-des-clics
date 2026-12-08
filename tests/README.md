@@ -34,3 +34,5 @@ Chaque script travaille sur **sa propre séance** (« Séance du test automatiqu
 ## Bon à savoir
 
 En ligne, Netlify retire le `.html` des adresses (`/seance` au lieu de `/seance.html`). Le site et les tests en tiennent compte.
+
+Netlify ajoute aussi à chaque page un badge « Powered by Netlify », dans un cadre `about:srcdoc` qui contient du code écrit directement dans la page. La politique de sécurité (CSP) le bloque : c'est voulu, on garde la protection plutôt que le badge. `test_site.py` ignore donc ces blocages-là, et seulement ceux-là.

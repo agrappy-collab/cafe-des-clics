@@ -141,10 +141,16 @@ blocages_csp = []
 
 def relever_console(navigateur):
     """Garde les messages de la console où la politique de sécurité (CSP,
-    netlify.toml) a bloqué quelque chose : signe d'une règle trop stricte."""
+    netlify.toml) a bloqué quelque chose : signe d'une règle trop stricte.
+
+    Exception voulue : en ligne, Netlify ajoute son badge « Powered by Netlify »
+    dans un cadre « about:srcdoc » rempli de code écrit dans la page, que notre
+    CSP bloque (choix d'Arnaud : la sécurité avant le badge). Notre code ne
+    crée jamais ce genre de cadre, on ignore donc ces messages-là."""
     for entree in navigateur.get_log("browser"):
-        if "Content Security Policy" in entree["message"]:
-            blocages_csp.append(entree["message"])
+        message = entree["message"]
+        if "Content Security Policy" in message and not message.startswith("about:srcdoc"):
+            blocages_csp.append(message)
 
 
 def page(navigateur, chemin):
