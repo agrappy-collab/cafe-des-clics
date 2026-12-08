@@ -33,7 +33,7 @@ public/             le site (HTML, CSS, JavaScript), sans étape de build
 supabase/           base de données (à exécuter dans l'éditeur SQL de Supabase)
   001_schema.sql      tables, règles de sécurité (RLS), fonctions
   002_donnees_test.sql  séances fictives des 3 prochaines semaines
-tests/              tests automatiques de la base (voir tests/README.md)
+tests/              tests automatiques de la base et du site (voir tests/README.md)
 ```
 
 ## Sécurité, en bref

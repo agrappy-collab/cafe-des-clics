@@ -212,8 +212,12 @@ s, c = appel("POST", "/rest/v1/rpc/inscrire", {"p_atelier_id": T}, paul)
 verdict("Paul s'inscrit (dernière place)", s in (200, 204), message(c))
 s, c = appel("POST", "/rest/v1/rpc/inscrire", {"p_atelier_id": T}, lucie)
 verdict("Lucie est refusée : séance complète", "ATELIER_COMPLET" in message(c), message(c))
-s, c = appel("GET", "/rest/v1/inscriptions?select=atelier_id", jeton=jeanne)
-verdict("Jeanne ne voit que sa propre inscription", s == 200 and len(c) == 1, f"{len(c)} ligne(s)")
+# Jeanne peut avoir d'autres inscriptions (essais à la main) : on vérifie que
+# toutes les lignes sont à son nom, et qu'elle ne voit pas celle de Paul ici.
+s, c = appel("GET", "/rest/v1/inscriptions?select=atelier_id,participant_id", jeton=jeanne)
+ok = (s == 200 and len({x["participant_id"] for x in c}) == 1
+      and sum(x["atelier_id"] == T for x in c) == 1)
+verdict("Jeanne ne voit que ses propres inscriptions", ok, f"{len(c)} ligne(s), toutes à son nom" if ok else f"HTTP {s}")
 vu = next(a for a in seances() if a["id"] == T)
 verdict("un visiteur voit le nombre d'inscrits, sans les noms", vu["inscrits"] == 2 and "nom" not in vu)
 

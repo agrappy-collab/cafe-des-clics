@@ -1,22 +1,36 @@
-# Tests de la base de données
+# Tests automatiques
 
-`test_base.py` vérifie, en passant par l'API comme le site, que la base Supabase respecte les règles du cadrage : droits des visiteurs, des participants et des bénévoles, places limitées, désinscription. 33 tests.
+Deux scripts complémentaires, à relancer après chaque modification (tests de non-régression) :
+
+| Script | Ce qu'il teste | Comment | Tests |
+|---|---|---|---|
+| `test_base.py` | les règles de la base Supabase : droits des visiteurs, des participants et des bénévoles, places limitées, désinscription | par l'API, comme le site, sans navigateur | 33 |
+| `test_site.py` | le site lui-même, parcours de la recette : pages en ligne, connexion, inscription, « Mon espace », désinscription, espace bénévole, création, modification et suppression d'une séance, menu sur téléphone | dans un vrai navigateur (Chrome piloté par Selenium) | 27 |
 
 ## Lancer les tests
 
-Depuis la racine du dépôt (Python 3, rien à installer) :
+Depuis la racine du dépôt :
 
 ```
 python tests/test_base.py
+
+pip install selenium                          (une seule fois)
+python tests/test_site.py                     site en ligne, navigateur caché
+python tests/test_site.py --voir              idem, en regardant le navigateur travailler
+python tests/test_site.py http://localhost:8000    version locale (serveur lancé dans public/)
 ```
 
-Le script affiche chaque test, un bilan, et renvoie le code 0 si tout réussit.
+Chaque script affiche ses tests, un bilan, et renvoie le code 0 si tout réussit. En cas d'échec, `test_site.py` indique la page en cours et enregistre une capture d'écran.
 
-Il travaille sur **sa propre séance à 2 places** (« Séance du test automatique »), créée avec le compte de Marie puis supprimée à la fin avec ses inscriptions. Les essais faits à la main dans le navigateur ne faussent donc pas les résultats, et le script ne laisse rien derrière lui.
+Chaque script travaille sur **sa propre séance** (« Séance du test automatique » ou « Séance du test navigateur »), créée avec le compte de Marie puis supprimée à la fin avec ses inscriptions, même si le script s'arrête en route. Les essais faits à la main ne faussent donc pas les résultats, et rien ne reste dans la base.
 
 ## Prérequis
 
-- Les comptes fictifs (`marie.martin` bénévole, `jeanne.dupont`, `paul.durand`, `lucie.bernard`, `tricheur`) existent dans le projet Supabase.
+- Les comptes fictifs (`marie.martin` bénévole, `jeanne.dupont`, `paul.durand`, `lucie.bernard`, `tricheur`) existent dans le projet Supabase. `marie.martin` a le rôle bénévole.
 - Leurs mots de passe sont dans un fichier `.env` **hors de ce dépôt**, cherché dans le dossier courant puis dans les dossiers parents (variables `CDC_BENEVOLE_MARIE_MARTIN`, `CDC_PARTICIPANT_JEANNE_DUPONT`, `CDC_PARTICIPANT_PAUL_DURAND`, `CDC_PARTICIPANT_LUCIE_BERNARD`, `CDC_PARTICIPANT_TRICHEUR`). Ne jamais les écrire dans le dépôt : il est public.
-- `marie.martin` a le rôle bénévole (elle crée la séance du test).
 - Au moins une autre séance à venir existe. Les données de `supabase/002_donnees_test.sql` couvrent 3 semaines à partir de leur création : une fois passées, vider la table `ateliers` et relancer ce fichier dans l'éditeur SQL de Supabase.
+- Pour `test_site.py` : Google Chrome installé. Selenium télécharge lui-même le pilote adapté à la version de Chrome (un ancien `chromedriver` présent dans le PATH est ignoré).
+
+## Bon à savoir
+
+En ligne, Netlify retire le `.html` des adresses (`/seance` au lieu de `/seance.html`). Le site et les tests en tiennent compte.
