@@ -30,12 +30,41 @@ champIdentifiant.addEventListener('input', () => {
     : '';
 });
 
+// Téléphone : seulement des chiffres, 10 au maximum, rangés par paires
+// (« 06 12 34 56 78 »). « +33 6 12... » collé depuis un répertoire devient « 06 12... ».
+const champTelephone = document.getElementById('telephone');
+
+function chiffresTelephone(texte) {
+  const nettoye = texte.trim().replace(/^(\+|00)33\s*\(?0?\)?/, '0');
+  return nettoye.replace(/\D/g, '').slice(0, 10);
+}
+
+function formaterTelephone(chiffres) {
+  return chiffres.replace(/(\d{2})(?=\d)/g, '$1 ');
+}
+
+champTelephone.addEventListener('input', () => {
+  const avant = champTelephone.value;
+  // Position du curseur exprimée en nombre de chiffres, pour la retrouver après
+  const position = champTelephone.selectionStart ?? avant.length;
+  const chiffresAvantCurseur = chiffresTelephone(avant.slice(0, position)).length;
+  const formate = formaterTelephone(chiffresTelephone(avant));
+  if (formate === avant) return;
+  champTelephone.value = formate;
+  let curseur = 0;
+  for (let vus = 0; curseur < formate.length && vus < chiffresAvantCurseur; curseur += 1) {
+    if (/\d/.test(formate[curseur])) vus += 1;
+  }
+  champTelephone.setSelectionRange(curseur, curseur);
+});
+
 // Lit et vérifie le formulaire. Renvoie les valeurs, ou null s'il y a une erreur.
 function lireFormulaire() {
   const civilite = formulaire.querySelector('input[name="civilite"]:checked')?.value ?? '';
   const prenom = document.getElementById('prenom').value.trim().replace(/\s+/g, ' ');
   const nom = document.getElementById('nom').value.trim().replace(/\s+/g, ' ');
-  const telephone = document.getElementById('telephone').value.trim().replace(/[-\s]+/g, ' ');
+  const chiffres = chiffresTelephone(champTelephone.value);
+  const telephone = formaterTelephone(chiffres);
   const identifiant = normaliserIdentifiant(champIdentifiant.value);
   const motDePasse = document.getElementById('mot-de-passe').value;
 
@@ -49,9 +78,10 @@ function lireFormulaire() {
   verifier('civilite', civilite === 'madame' || civilite === 'monsieur', 'Choisissez Madame ou Monsieur.');
   verifier('prenom', prenom.length >= 1 && prenom.length <= 50, 'Entrez votre prénom.');
   verifier('nom', nom.length >= 1 && nom.length <= 50, 'Entrez votre nom.');
-  const chiffres = telephone.replace(/\D/g, '').length;
-  verifier('telephone', /^[0-9 +.]{10,20}$/.test(telephone) && chiffres >= 10,
-    'Ce numéro ne semble pas complet. Exemple : 06 12 34 56 78');
+  verifier('telephone', /^0\d{9}$/.test(chiffres),
+    chiffres.length < 10
+      ? `Il manque des chiffres : un numéro en compte 10 (vous en avez tapé ${chiffres.length}). Exemple : 06 12 34 56 78`
+      : 'Un numéro français commence par 0. Exemple : 06 12 34 56 78');
   verifier('identifiant', FORMAT_IDENTIFIANT.test(identifiant),
     identifiant.length < 3
       ? 'Choisissez un identifiant d’au moins 3 caractères.'
