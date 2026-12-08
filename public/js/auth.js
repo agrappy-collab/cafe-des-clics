@@ -115,10 +115,15 @@ export function exigerBenevole(compte) {
   return false;
 }
 
-// Page réservée aux comptes connectés : sinon, direction la connexion
-// (avec retour automatique sur cette page ensuite).
+// Page réservée aux comptes connectés : sinon, retour à l'accueil avec un
+// message (décision d'Arnaud du 8 déc.).
 export function exigerConnexion(compte) {
   if (compte) return true;
-  window.location.replace(`connexion.html?suite=${nomPage()}`);
+  preparerMessage({
+    type: 'info',
+    titre: 'Connectez-vous pour accéder à cette page.',
+    texte: 'Utilisez le bouton « Se connecter », en haut de la page (dans le Menu sur téléphone).',
+  });
+  window.location.replace('index.html');
   return false;
 }
