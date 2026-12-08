@@ -21,7 +21,6 @@ route, la séance est effacée à la fin (par l'API), ainsi que les restes
 d'une exécution précédente.
 """
 
-import json
 import os
 import sys
 import tempfile
@@ -35,12 +34,11 @@ from selenium.common.exceptions import TimeoutException, WebDriverException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
+from outils_test import appel, connexion, lire_env
+
 # --- Réglages -------------------------------------------------------------------
 
 SITE = "https://cafe-des-clics.netlify.app"
-URL_BASE = "https://yokrflggreymbvpxhjxf.supabase.co"
-CLE_PUBLIQUE = "sb_publishable_vCd7qYdnsFFBO3ppacVPbA_Vm558JSw"
-PREFIXE_MAIL = "arnaud2cafedesclics+"
 
 TITRE = "Séance du test navigateur"
 TITRE_MODIFIE = "Séance du test navigateur (modifiée)"
@@ -63,26 +61,6 @@ resultats = []
 
 # --- Outils généraux --------------------------------------------------------------
 
-def lire_env():
-    """Cherche un .env en remontant les dossiers et renvoie ses variables."""
-    dossier = os.path.abspath(os.getcwd())
-    while True:
-        chemin = os.path.join(dossier, ".env")
-        if os.path.isfile(chemin):
-            variables = {}
-            with open(chemin, encoding="utf-8") as f:
-                for ligne in f:
-                    ligne = ligne.strip()
-                    if ligne and not ligne.startswith("#") and "=" in ligne:
-                        cle, valeur = ligne.split("=", 1)
-                        variables[cle.strip()] = valeur.strip().strip('"').strip("'")
-            return variables
-        parent = os.path.dirname(dossier)
-        if parent == dossier:
-            sys.exit("Aucun fichier .env trouvé (dossier courant ou parents).")
-        dossier = parent
-
-
 def verdict(nom, ok, detail=""):
     resultats.append(ok)
     print(("  OK    " if ok else "  ECHEC ") + nom + (f"  ({detail})" if detail else ""))
@@ -98,19 +76,9 @@ def statut_http(url):
 
 def nettoyer_par_api(mot_de_passe_marie):
     """Supprime les séances du test (et leurs inscriptions) via l'API."""
-    entetes = {"apikey": CLE_PUBLIQUE, "Content-Type": "application/json"}
-    corps = json.dumps({"email": PREFIXE_MAIL + "marie.martin@gmail.com",
-                        "password": mot_de_passe_marie}).encode()
-    req = urllib.request.Request(URL_BASE + "/auth/v1/token?grant_type=password",
-                                 data=corps, headers=entetes, method="POST")
-    with urllib.request.urlopen(req) as r:
-        jeton = json.loads(r.read())["access_token"]
-    entetes["Authorization"] = "Bearer " + jeton
+    marie = connexion("marie.martin", mot_de_passe_marie)
     for titre in (TITRE, TITRE_MODIFIE):
-        req = urllib.request.Request(
-            URL_BASE + "/rest/v1/ateliers?titre=eq." + urllib.parse.quote(titre),
-            headers=entetes, method="DELETE")
-        urllib.request.urlopen(req).close()
+        appel("DELETE", "/rest/v1/ateliers?titre=eq." + urllib.parse.quote(titre), jeton=marie)
 
 
 # --- Outils du navigateur ---------------------------------------------------------

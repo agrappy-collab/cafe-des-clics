@@ -19,18 +19,11 @@ essais faits à la main dans le navigateur ne faussent pas les résultats.
 Il faut seulement au moins une autre séance à venir (002_donnees_test.sql).
 """
 
-import json
-import os
 import sys
-import urllib.error
 import urllib.parse
-import urllib.request
 from datetime import datetime, timedelta, timezone
 
-# Informations publiques du projet (les mêmes que dans le code du site).
-URL = "https://yokrflggreymbvpxhjxf.supabase.co"
-CLE_PUBLIQUE = "sb_publishable_vCd7qYdnsFFBO3ppacVPbA_Vm558JSw"
-PREFIXE_MAIL = "arnaud2cafedesclics+"
+from outils_test import appel, connexion, lire_env, message
 
 COMPTES = {
     "marie.martin": "CDC_BENEVOLE_MARIE_MARTIN",
@@ -49,66 +42,9 @@ if hasattr(sys.stdout, "reconfigure"):
 
 # --- Outils -----------------------------------------------------------------
 
-def lire_env():
-    """Cherche un .env en remontant les dossiers et renvoie ses variables."""
-    dossier = os.path.abspath(os.getcwd())
-    while True:
-        chemin = os.path.join(dossier, ".env")
-        if os.path.isfile(chemin):
-            variables = {}
-            with open(chemin, encoding="utf-8") as f:
-                for ligne in f:
-                    ligne = ligne.strip()
-                    if ligne and not ligne.startswith("#") and "=" in ligne:
-                        cle, valeur = ligne.split("=", 1)
-                        variables[cle.strip()] = valeur.strip().strip('"').strip("'")
-            return variables
-        parent = os.path.dirname(dossier)
-        if parent == dossier:
-            sys.exit("Aucun fichier .env trouvé (dossier courant ou parents).")
-        dossier = parent
-
-
-def appel(methode, chemin, corps=None, jeton=None, retour=False):
-    entetes = {"apikey": CLE_PUBLIQUE, "Content-Type": "application/json"}
-    if jeton:
-        entetes["Authorization"] = "Bearer " + jeton
-    if retour:
-        entetes["Prefer"] = "return=representation"
-    donnees = json.dumps(corps).encode() if corps is not None else None
-    req = urllib.request.Request(URL + chemin, data=donnees, headers=entetes, method=methode)
-    try:
-        with urllib.request.urlopen(req) as r:
-            texte = r.read().decode()
-            return r.status, (json.loads(texte) if texte else None)
-    except urllib.error.HTTPError as e:
-        texte = e.read().decode()
-        try:
-            return e.code, json.loads(texte)
-        except ValueError:
-            return e.code, texte
-
-
-def message(corps):
-    if corps is None:
-        return ""
-    if isinstance(corps, dict):
-        return corps.get("message") or corps.get("msg") or corps.get("error_code") or ""
-    return str(corps)[:100]
-
-
 def verdict(nom, ok, detail=""):
     resultats.append(ok)
     print(("  OK    " if ok else "  ECHEC ") + nom + (f"  ({detail})" if detail else ""))
-
-
-def connexion(identifiant, mots_de_passe):
-    s, c = appel("POST", "/auth/v1/token?grant_type=password",
-                 {"email": PREFIXE_MAIL + identifiant + "@gmail.com",
-                  "password": mots_de_passe[identifiant]})
-    if s != 200:
-        sys.exit(f"Connexion impossible pour {identifiant} : {message(c)}")
-    return c["access_token"]
 
 
 def seances(jeton=None):
@@ -124,7 +60,7 @@ if manquants:
 mdp = {ident: env[var] for ident, var in COMPTES.items()}
 
 jeanne, paul, lucie, marie, tricheur = (
-    connexion(i, mdp) for i in ("jeanne.dupont", "paul.durand", "lucie.bernard", "marie.martin", "tricheur")
+    connexion(i, mdp[i]) for i in ("jeanne.dupont", "paul.durand", "lucie.bernard", "marie.martin", "tricheur")
 )
 
 # Le test travaille sur SA PROPRE séance à 2 places, créée par Marie et

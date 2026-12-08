@@ -1,0 +1,104 @@
+"""Test de concurrence : des clics simultanés sur les dernières places.
+
+Situation réelle visée : plusieurs personnes cliquent « M'inscrire » à la même
+seconde sur une séance presque pleine. Sans précaution, chaque demande compte
+les inscrits avant que les autres aient écrit, et toutes réussissent : la
+séance déborde. La fonction SQL inscrire() verrouille la séance (FOR UPDATE)
+pour que les demandes passent l'une après l'autre.
+
+Le script crée une séance à 2 places (compte de Marie), puis 4 participants
+envoient chacun 3 demandes d'inscription, les 12 partant au même instant.
+Attendu : exactement 2 inscriptions réussies, 2 personnes différentes, les
+autres refusées (« complet » ou « déjà inscrit »). La séance est supprimée à la
+fin. Le test est répété plusieurs fois, car un problème de concurrence peut
+n'apparaître qu'une fois sur dix.
+
+Lancement : python tests/test_concurrence.py   (mots de passe dans le .env,
+comme test_base.py)
+"""
+
+import sys
+import threading
+import urllib.parse
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+
+from outils_test import appel, connexion, lire_env, message
+
+PARTICIPANTS = {
+    "jeanne.dupont": "CDC_PARTICIPANT_JEANNE_DUPONT",
+    "paul.durand": "CDC_PARTICIPANT_PAUL_DURAND",
+    "lucie.bernard": "CDC_PARTICIPANT_LUCIE_BERNARD",
+    "tricheur": "CDC_PARTICIPANT_TRICHEUR",
+}
+DEMANDES_PAR_PERSONNE = 3
+PLACES = 2
+TOURS = 5
+TITRE = "Séance du test de concurrence"
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+
+def un_tour(numero, marie, jetons):
+    debut = (datetime.now(timezone.utc) + timedelta(days=30)).replace(microsecond=0).isoformat()
+    s, c = appel("POST", "/rest/v1/ateliers", {"titre": TITRE, "categorie": "groupe", "niveau": "tous",
+                                               "debut": debut, "duree_minutes": 60, "places": PLACES},
+                 marie, retour=True)
+    if s != 201:
+        sys.exit(f"Impossible de créer la séance : {message(c)}")
+    seance = c[0]["id"]
+
+    demandes = [(nom, jeton) for nom, jeton in jetons.items() for _ in range(DEMANDES_PAR_PERSONNE)]
+    depart = threading.Barrier(len(demandes))  # tout le monde attend, puis part ensemble
+    reponses = []
+    verrou = threading.Lock()
+
+    def inscrire(nom, jeton):
+        depart.wait()
+        s, c = appel("POST", "/rest/v1/rpc/inscrire", {"p_atelier_id": seance}, jeton)
+        with verrou:
+            reponses.append((nom, s, message(c)))
+
+    fils = [threading.Thread(target=inscrire, args=d) for d in demandes]
+    for f in fils:
+        f.start()
+    for f in fils:
+        f.join()
+
+    reussies = [nom for nom, s, _ in reponses if s in (200, 204)]
+    refus = Counter(next((code for code in ("ATELIER_COMPLET", "DEJA_INSCRIT") if code in m), m or f"HTTP {s}")
+                    for _, s, m in reponses if s not in (200, 204))
+    s, c = appel("POST", "/rest/v1/rpc/inscrits_de", {"p_atelier_id": seance}, marie)
+    en_base = len(c) if s == 200 else -1
+
+    appel("DELETE", f"/rest/v1/ateliers?id=eq.{seance}", jeton=marie)
+
+    ok = (len(reussies) == PLACES and len(set(reussies)) == PLACES and en_base == PLACES
+          and set(refus) <= {"ATELIER_COMPLET", "DEJA_INSCRIT"})
+    detail = (f"{len(reponses)} demandes, {len(reussies)} réussies ({', '.join(sorted(reussies))}), "
+              f"{en_base} inscrits en base, refus : {dict(refus)}")
+    print(("  OK    " if ok else "  ECHEC ") + f"tour {numero} : {detail}")
+    return ok
+
+
+def main():
+    env = lire_env()
+    manquants = [v for v in [*PARTICIPANTS.values(), "CDC_BENEVOLE_MARIE_MARTIN"] if v not in env]
+    if manquants:
+        sys.exit("Variables absentes du .env : " + ", ".join(manquants))
+
+    marie = connexion("marie.martin", env["CDC_BENEVOLE_MARIE_MARTIN"])
+    jetons = {nom: connexion(nom, env[var]) for nom, var in PARTICIPANTS.items()}
+    # Restes d'une exécution interrompue
+    appel("DELETE", "/rest/v1/ateliers?titre=eq." + urllib.parse.quote(TITRE), jeton=marie)
+
+    total = len(jetons) * DEMANDES_PAR_PERSONNE
+    print(f"=== {total} demandes simultanées sur une séance à {PLACES} places, {TOURS} tours ===")
+    resultats = [un_tour(i, marie, jetons) for i in range(1, TOURS + 1)]
+    print(f"\nBILAN : {sum(resultats)} tours réussis sur {TOURS}")
+    sys.exit(0 if all(resultats) else 1)
+
+
+if __name__ == "__main__":
+    main()
