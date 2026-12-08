@@ -1,0 +1,5 @@
+# Configuration Netlify
+# Seul le dossier public/ (le front) est mis en ligne.
+# supabase/ (la base) et tests/ restent sur GitHub mais ne sont pas servis.
+[build]
+  publish = "public"
