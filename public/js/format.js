@@ -43,6 +43,48 @@ export function cleJour(date) {
   return formatCle.format(date);
 }
 
+// --- Saisie d'une date et d'une heure (formulaire de séance) ---------------
+
+const formatComplet = new Intl.DateTimeFormat('en-CA', {
+  timeZone: FUSEAU, year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+
+function partiesParis(date) {
+  const p = Object.fromEntries(formatComplet.formatToParts(date).map((x) => [x.type, x.value]));
+  return { an: +p.year, mois: +p.month, jour: +p.day, heure: +p.hour, minute: +p.minute };
+}
+
+// Écart entre l'heure de Paris et l'heure UTC à un instant donné, en
+// millisecondes : 1 h en hiver, 2 h en été (on ne le code pas en dur).
+function decalageParis(date) {
+  const p = partiesParis(date);
+  const commeSiUTC = Date.UTC(p.an, p.mois - 1, p.jour, p.heure, p.minute);
+  return commeSiUTC - Math.floor(date.getTime() / 60000) * 60000;
+}
+
+// Champs du formulaire (« 2027-01-12 », « 14:00 », heure de Paris) → Date
+export function dateDepuisChamps(jourTexte, heureTexte) {
+  const [an, mois, jourDuMois] = jourTexte.split('-').map(Number);
+  const [h, m] = heureTexte.split(':').map(Number);
+  const naif = Date.UTC(an, mois - 1, jourDuMois, h, m);
+  // Deux passes : la seconde corrige le cas où le changement d'heure tombe
+  // entre l'estimation et le résultat.
+  let instant = naif - decalageParis(new Date(naif));
+  instant = naif - decalageParis(new Date(instant));
+  return new Date(instant);
+}
+
+// Date → champs du formulaire, à l'heure de Paris
+export function champsDepuisDate(date) {
+  const p = partiesParis(date);
+  const deux = (n) => String(n).padStart(2, '0');
+  return {
+    jour: `${p.an}-${deux(p.mois)}-${deux(p.jour)}`,
+    heure: `${deux(p.heure)}:${deux(p.minute)}`,
+  };
+}
+
 // Titre d'un jour : « Aujourd'hui, mardi 8 décembre », « Demain, ... », « Jeudi 10 décembre »
 export function titreJour(date) {
   const maintenant = new Date();

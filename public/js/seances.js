@@ -25,7 +25,8 @@ function textePlaces(atelier, pourBenevole) {
   const restantes = placesRestantes(atelier);
   if (pourBenevole) {
     const s = atelier.inscrits > 1 ? 's' : '';
-    return `${atelier.inscrits} inscrit${s} sur ${atelier.places} places`;
+    const complet = restantes === 0 ? ' : complet' : '';
+    return `${atelier.inscrits} inscrit${s} sur ${atelier.places} place${atelier.places > 1 ? 's' : ''}${complet}`;
   }
   if (restantes === 0) return `Complet : les ${atelier.places} places sont prises`;
   return `Il reste ${restantes} place${restantes > 1 ? 's' : ''} sur ${atelier.places}`;

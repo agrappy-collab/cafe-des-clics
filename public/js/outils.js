@@ -25,7 +25,7 @@ export function identifiantVersMail(identifiant) {
 
 // Seules ces pages sont acceptées dans « ?suite=... » : sinon un lien piégé
 // pourrait renvoyer vers un faux site après la connexion.
-const PAGES_SURES = ['ateliers.html', 'mon-espace.html', 'espace-benevole.html'];
+const PAGES_SURES = ['ateliers.html', 'mon-espace.html', 'espace-benevole.html', 'seance.html'];
 
 export function pageSure(nom) {
   return PAGES_SURES.includes(nom) ? nom : null;
@@ -139,6 +139,8 @@ const ERREURS = {
   ATELIER_INTROUVABLE: 'Cet atelier n’existe plus : il a peut-être été annulé.',
   CONNEXION_REQUISE: 'Vous n’êtes plus connecté. Reconnectez-vous, puis recommencez.',
   DESINSCRIPTION_IMPOSSIBLE: 'Impossible de vous désinscrire : l’atelier a commencé, ou vous n’y étiez plus inscrit.',
+  PLACES_INSUFFISANTES: 'Il y a déjà plus d’inscrits que ce nombre de places. Choisissez un nombre au moins égal au nombre d’inscrits.',
+  ACCES_REFUSE: 'Cette action est réservée aux bénévoles.',
 };
 
 export function messageErreur(erreur) {

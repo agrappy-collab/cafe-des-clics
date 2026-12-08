@@ -100,6 +100,21 @@ export function numeroAtelierDemande() {
   return /^\d{1,9}$/.test(atelier) ? atelier : null;
 }
 
+// Page réservée aux bénévoles : un participant est renvoyé vers « Mon espace ».
+// (Confort seulement : même sans cette redirection, la base refuserait
+// toutes les actions de bénévole à un participant.)
+export function exigerBenevole(compte) {
+  if (!exigerConnexion(compte)) return false;
+  if (compte.role === 'benevole') return true;
+  preparerMessage({
+    type: 'info',
+    titre: 'Cette page est réservée aux bénévoles.',
+    texte: 'Vous retrouvez vos ateliers ici, dans « Mon espace ».',
+  });
+  window.location.replace('mon-espace.html');
+  return false;
+}
+
 // Page réservée aux comptes connectés : sinon, direction la connexion
 // (avec retour automatique sur cette page ensuite).
 export function exigerConnexion(compte) {

@@ -4,7 +4,7 @@ Site **d'exercice** d'un café-atelier associatif **fictif** à Limoges, où l'o
 
 Réalisé en suivant la vidéo « Deviens un expert IA avec Claude en 6h » : maquette avec Claude Design, puis développement avec Claude Code.
 
-Sur la branche `mvp-inscriptions`, le site devient une **application d'inscription aux ateliers** : les participants créent un compte, s'inscrivent aux séances et se désinscrivent ; les bénévoles gèrent les séances (à venir). La base ne contient que des **données fictives**.
+Sur la branche `mvp-inscriptions`, le site devient une **application d'inscription aux ateliers** : les participants créent un compte, s'inscrivent aux séances et se désinscrivent ; les bénévoles créent, modifient et suppriment les séances et consultent la liste des inscrits. La base ne contient que des **données fictives**.
 
 ## Organisation
 
@@ -16,6 +16,8 @@ public/             le site (HTML, CSS, JavaScript), sans étape de build
   connexion.html      connexion par identifiant (sans adresse mail)
   creer-compte.html   création d'un compte participant
   mon-espace.html     mes ateliers, désinscription
+  espace-benevole.html  séances à venir, liste des inscrits, suppression (bénévoles)
+  seance.html         créer ou modifier une séance (bénévoles)
   style.css           mise en forme commune, responsive (règles mobiles sous 760 px)
   js/                 un module par rôle :
     config.js           adresse du projet Supabase et clé publique
@@ -25,7 +27,9 @@ public/             le site (HTML, CSS, JavaScript), sans étape de build
     format.js           dates à l'heure de Paris (« mardi 12 janvier, 14 h »)
     seances.js          cartes des séances, désinscription
     dialogue.js         fenêtre de confirmation
-    ateliers.js, connexion.js, creer-compte.js, mon-espace.js, entete.js : une par page
+    menu.js             menu dépliable sur téléphone
+    ateliers.js, connexion.js, creer-compte.js, mon-espace.js,
+    espace-benevole.js, seance.js, entete.js : une par page
 supabase/           base de données (à exécuter dans l'éditeur SQL de Supabase)
   001_schema.sql      tables, règles de sécurité (RLS), fonctions
   002_donnees_test.sql  séances fictives des 3 prochaines semaines

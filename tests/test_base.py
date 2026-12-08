@@ -13,14 +13,17 @@ dans le dossier courant puis dans les dossiers parents. Ils ne sont jamais
 CDC_PARTICIPANT_JEANNE_DUPONT, CDC_PARTICIPANT_PAUL_DURAND,
 CDC_PARTICIPANT_LUCIE_BERNARD, CDC_PARTICIPANT_TRICHEUR.
 
-Le script remet la base dans son état de départ à la fin (aucune inscription
-sur la séance de test, séances créées par le test supprimées).
+Le script travaille sur une séance à 2 places qu'il crée lui-même (compte
+bénévole de Marie) et qu'il supprime à la fin, avec ses inscriptions : les
+essais faits à la main dans le navigateur ne faussent pas les résultats.
+Il faut seulement au moins une autre séance à venir (002_donnees_test.sql).
 """
 
 import json
 import os
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -124,17 +127,28 @@ jeanne, paul, lucie, marie, tricheur = (
     connexion(i, mdp) for i in ("jeanne.dupont", "paul.durand", "lucie.bernard", "marie.martin", "tricheur")
 )
 
+# Le test travaille sur SA PROPRE séance à 2 places, créée par Marie et
+# supprimée à la fin : les essais faits à la main dans le navigateur (comptes
+# inscrits sur les séances fictives) ne peuvent pas fausser les résultats.
+TITRE_TEST = "Séance du test automatique"
+for titre in (TITRE_TEST, "Atelier créé par le test", "Atelier modifié par le test", "Séance déjà commencée"):
+    # Restes d'une exécution précédente interrompue
+    appel("DELETE", "/rest/v1/ateliers?titre=eq." + urllib.parse.quote(titre), jeton=marie)
+
+dans_un_mois = (datetime.now(timezone.utc) + timedelta(days=30)).replace(microsecond=0).isoformat()
+s, c = appel("POST", "/rest/v1/ateliers", {"titre": TITRE_TEST, "categorie": "smartphone", "niveau": "tous",
+                                           "debut": dans_un_mois, "duree_minutes": 60, "places": 2},
+             marie, retour=True)
+if s != 201:
+    sys.exit(f"Impossible de créer la séance de test (Marie est-elle bénévole ?) : {message(c)}")
+test = c[0]
+
 liste = seances()
-test = next((a for a in liste if a["titre"].startswith("Séance de test")), None)
-autre = next((a for a in liste if not a["titre"].startswith("Séance de test")), None)
-if not test or not autre:
-    sys.exit("Séance de test absente ou passée : relancer supabase/002_donnees_test.sql "
+autre = next((a for a in liste if a["id"] != test["id"]), None)
+if not autre:
+    sys.exit("Aucune autre séance à venir : relancer supabase/002_donnees_test.sql "
              "(après avoir vidé la table ateliers).")
 T, A = test["id"], autre["id"]
-
-# Repart d'une séance de test vide, même si une exécution précédente a échoué.
-for jeton in (jeanne, paul, lucie):
-    appel("POST", "/rest/v1/rpc/desinscrire", {"p_atelier_id": T}, jeton)
 
 
 # --- 1. Visiteur non connecté -----------------------------------------------
@@ -255,8 +269,10 @@ verdict("supprime une séance", supprimees == 2, f"{supprimees} séance(s) suppr
 
 # --- Remise en état -----------------------------------------------------------
 
-for jeton in (paul, lucie):
-    appel("POST", "/rest/v1/rpc/desinscrire", {"p_atelier_id": T}, jeton)
+# Supprimer la séance de test efface aussi ses inscriptions (cascade).
+s, c = appel("DELETE", f"/rest/v1/ateliers?id=eq.{T}", jeton=marie, retour=True)
+if not (isinstance(c, list) and len(c) == 1):
+    print(f"\nAttention : la séance de test (id {T}) n'a pas été supprimée, à effacer à la main.")
 
 print(f"\nBILAN : {sum(resultats)} tests réussis sur {len(resultats)}")
 sys.exit(0 if all(resultats) else 1)

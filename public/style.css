@@ -575,6 +575,57 @@ fieldset.champ legend { padding: 0; margin-bottom: 8px; }
   text-align: center;
 }
 
+/* Espace bénévole */
+.page-entete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+}
+.barre-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+.seance .barre-actions .bouton { flex: 1 1 140px; width: auto; min-height: 56px; margin-top: 0; padding: 0 18px; font-size: 20px; }
+.bouton-danger-contour { background: var(--blanc); border: 3px solid var(--rouge); color: var(--rouge); }
+.bouton-danger-contour:hover { background: var(--rouge-clair); color: var(--rouge); }
+
+/* Liste des inscrits, dépliable (<details>) */
+.inscrits summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 2px solid var(--sauge-fonce);
+  border-radius: 14px;
+  background: #E2EBE1;
+  color: var(--sauge-encre);
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.inscrits summary::-webkit-details-marker { display: none; }
+.inscrits summary::after { content: "▾"; font-size: 22px; }
+.inscrits[open] summary::after { content: "▴"; }
+.inscrits summary:focus-visible { outline: 4px solid var(--sauge-fonce); outline-offset: 3px; }
+.liste-inscrits { margin-top: 10px; }
+.liste-inscrits ul { display: flex; flex-direction: column; gap: 8px; }
+.liste-inscrits li {
+  background: var(--creme);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.liste-inscrits a { font-weight: 700; display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Formulaire de séance */
+.deux-champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+.facultatif { font-weight: 400; color: var(--texte-doux); }
+
 /* État vide (« Vous n'êtes inscrit à aucun atelier ») */
 .vide {
   background: var(--blanc);
