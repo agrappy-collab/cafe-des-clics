@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Séance, Le Café des Clics</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="js/menu.js"></script>
+  <script type="module" src="js/seance.js"></script>
+</head>
+<body>
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+<!-- En-tête commun : js/auth.js affiche le bon bouton (Se connecter /
+     Se déconnecter), la ligne « connecté(e) » et les liens selon le rôle. -->
+<header class="entete">
+  <div class="conteneur">
+    <a class="logo" href="index.html">
+      <span class="logo-icone">
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5"/></svg>
+      </span>
+      <span class="logo-nom">Le Café des Clics</span>
+    </a>
+    <button class="bouton-menu" type="button" aria-expanded="false" aria-controls="menu-deroulant">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+    <!-- Sur téléphone, ce bloc se déplie avec le bouton « Menu » (js/menu.js) ;
+         sur ordinateur, il est toujours affiché. -->
+    <div class="menu-deroulant" id="menu-deroulant">
+    <nav class="menu" aria-label="Menu principal">
+      <ul class="sans-puces">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="ateliers.html">Ateliers</a></li>
+        <li data-role="participant" hidden><a href="mon-espace.html">Mon espace</a></li>
+        <li data-role="benevole" hidden><a href="espace-benevole.html">Espace bénévole</a></li>
+      </ul>
+    </nav>
+    <div class="zone-compte">
+      <a class="bouton-compte" id="bouton-connexion" href="connexion.html">Se connecter</a>
+      <button class="bouton-compte deconnexion" id="bouton-deconnexion" type="button" hidden>Se déconnecter</button>
+    </div>
+    </div>
+    <p class="info-compte" id="info-compte" hidden></p>
+  </div>
+</header>
+
+<main id="contenu" class="conteneur page page-etroite">
+
+  <div class="page-titre">
+    <h1 id="titre-page">Créer une séance</h1>
+    <p><a href="espace-benevole.html">Retour à l’espace bénévole</a></p>
+  </div>
+
+  <div id="zone-message" class="zone-message" aria-live="polite"></div>
+
+  <p class="chargement" id="chargement" hidden>Chargement de la séance…</p>
+
+  <!-- Caché tant que le compte bénévole n'est pas vérifié (js/seance.js) -->
+  <form id="formulaire" class="formulaire" novalidate hidden>
+
+    <div class="champ">
+      <label for="titre">Titre</label>
+      <input id="titre" name="titre" type="text" maxlength="120" aria-describedby="titre-erreur">
+      <p class="erreur-champ" id="titre-erreur" hidden></p>
+    </div>
+
+    <div class="champ">
+      <label for="description">Description <span class="facultatif">(facultatif)</span></label>
+      <p class="aide" id="description-aide">Deux ou trois phrases simples.</p>
+      <textarea id="description" name="description" rows="4" maxlength="600"
+                aria-describedby="description-aide description-erreur"></textarea>
+      <p class="erreur-champ" id="description-erreur" hidden></p>
+    </div>
+
+    <fieldset class="champ" id="categorie" aria-describedby="categorie-erreur">
+      <legend>Catégorie</legend>
+      <div class="choix">
+        <label><input type="radio" name="categorie" value="groupe"> Atelier en groupe</label>
+        <label><input type="radio" name="categorie" value="demarches"> Démarches</label>
+        <label><input type="radio" name="categorie" value="smartphone"> Smartphone</label>
+      </div>
+      <p class="erreur-champ" id="categorie-erreur" hidden></p>
+    </fieldset>
+
+    <fieldset class="champ" id="niveau" aria-describedby="niveau-erreur">
+      <legend>Niveau</legend>
+      <div class="choix">
+        <label><input type="radio" name="niveau" value="debutant"> Débutant</label>
+        <label><input type="radio" name="niveau" value="intermediaire"> Un peu à l’aise</label>
+        <label><input type="radio" name="niveau" value="tous" checked> Tous niveaux</label>
+      </div>
+      <p class="erreur-champ" id="niveau-erreur" hidden></p>
+    </fieldset>
+
+    <div class="deux-champs">
+      <div class="champ">
+        <label for="date">Date</label>
+        <input id="date" name="date" type="date" aria-describedby="date-erreur">
+        <p class="erreur-champ" id="date-erreur" hidden></p>
+      </div>
+      <!-- Deux listes plutôt qu'un champ « time » : celui-ci suit la langue du
+           navigateur (01:00 PM en anglais). Ici, toujours le format 24 h. -->
+      <fieldset class="champ" id="heure" aria-describedby="heure-erreur">
+        <legend>Heure</legend>
+        <div class="heure-minutes">
+          <select id="heure-h" name="heure-h" aria-label="Heures">
+            <option value="">--</option>
+          </select>
+          <span aria-hidden="true">h</span>
+          <select id="heure-m" name="heure-m" aria-label="Minutes">
+            <option value="00">00</option>
+            <option value="15">15</option>
+            <option value="30">30</option>
+            <option value="45">45</option>
+          </select>
+        </div>
+        <p class="erreur-champ" id="heure-erreur" hidden></p>
+      </fieldset>
+    </div>
+
+    <div class="deux-champs">
+      <div class="champ">
+        <label for="duree">Durée</label>
+        <select id="duree" name="duree">
+          <option value="30">30 min</option>
+          <option value="60">1 h</option>
+          <option value="90" selected>1 h 30</option>
+          <option value="120">2 h</option>
+          <option value="150">2 h 30</option>
+          <option value="180">3 h</option>
+        </select>
+      </div>
+      <div class="champ">
+        <label for="places">Nombre de places</label>
+        <input id="places" name="places" type="number" inputmode="numeric" min="1" max="30" value="6"
+               aria-describedby="places-aide places-erreur">
+        <p class="aide" id="places-aide">De 1 à 30.</p>
+        <p class="erreur-champ" id="places-erreur" hidden></p>
+      </div>
+    </div>
+
+    <div class="dialogue-boutons">
+      <button class="bouton bouton-principal bouton-large" type="submit">Enregistrer la séance</button>
+      <a class="bouton bouton-neutre bouton-large" href="espace-benevole.html">Annuler</a>
+    </div>
+  </form>
+
+</main>
+
+<footer class="pied">
+  <div class="conteneur">
+    <div class="pied-colonnes">
+      <div class="pied-presentation">
+        <p>Le Café des Clics</p>
+        <p>Café-atelier associatif à Limoges. On y boit un café, et on apprend le numérique ensemble.</p>
+      </div>
+      <nav aria-label="Pied de page">
+        <ul class="sans-puces">
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="ateliers.html">Ateliers</a></li>
+        </ul>
+      </nav>
+      <div class="pied-contact">
+        <p><strong>Nous trouver</strong></p>
+        <p>[ADRESSE], 87000 Limoges</p>
+        <p>05 55 [À COMPLÉTER]</p>
+        <p>Du mardi au samedi</p>
+      </div>
+    </div>
+    <p class="pied-mentions">© 2026 Le Café des Clics · <a href="#">Mentions légales</a> · <a href="#">Accessibilité</a></p>
+  </div>
+</footer>
+</body>
+</html>

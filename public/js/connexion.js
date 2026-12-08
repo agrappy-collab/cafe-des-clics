@@ -1,0 +1,76 @@
+// Page « Se connecter »
+import { supabase } from './supabase.js';
+import {
+  demarrerPage, lireCompte, destinationApresConnexion, numeroAtelierDemande,
+} from './auth.js';
+import {
+  normaliserIdentifiant, FORMAT_IDENTIFIANT, identifiantVersMail, accord,
+  afficherMessage, effacerMessage, preparerMessage, messageErreur, erreurChamp,
+  activerBoutonsAfficher, patienter,
+} from './outils.js';
+
+const formulaire = document.getElementById('formulaire');
+const zoneMessage = document.getElementById('zone-message');
+const champIdentifiant = document.getElementById('identifiant');
+const champMotDePasse = document.getElementById('mot-de-passe');
+
+// Déjà connecté : inutile de rester ici
+const compteActuel = await demarrerPage();
+if (compteActuel) window.location.replace(destinationApresConnexion(compteActuel.role));
+
+// « Créer mon compte » garde la page de retour (?suite=...&atelier=...)
+document.getElementById('lien-creer-compte').href = `creer-compte.html${window.location.search}`;
+
+activerBoutonsAfficher();
+
+formulaire.addEventListener('submit', async (evenement) => {
+  evenement.preventDefault();
+  effacerMessage(zoneMessage);
+  erreurChamp('identifiant');
+  erreurChamp('mot-de-passe');
+
+  const identifiant = normaliserIdentifiant(champIdentifiant.value);
+  const motDePasse = champMotDePasse.value;
+
+  // Vérifications simples avant d'interroger la base
+  let premierChampEnErreur = null;
+  if (!identifiant) {
+    erreurChamp('identifiant', 'Entrez votre identifiant.');
+    premierChampEnErreur ??= champIdentifiant;
+  }
+  if (!motDePasse) {
+    erreurChamp('mot-de-passe', 'Entrez votre mot de passe.');
+    premierChampEnErreur ??= champMotDePasse;
+  }
+  if (premierChampEnErreur) {
+    premierChampEnErreur.focus();
+    return;
+  }
+  // Un identifiant impossible ne peut correspondre à aucun compte
+  if (!FORMAT_IDENTIFIANT.test(identifiant)) {
+    afficherMessage(zoneMessage, { type: 'erreur', titre: 'Connexion impossible', texte: 'Identifiant ou mot de passe incorrect.' });
+    return;
+  }
+
+  const finAttente = patienter(formulaire.querySelector('[type="submit"]'), 'Connexion en cours…');
+  const { error } = await supabase.auth.signInWithPassword({
+    email: identifiantVersMail(identifiant),
+    password: motDePasse,
+  });
+  if (error) {
+    finAttente();
+    afficherMessage(zoneMessage, { type: 'erreur', titre: 'Connexion impossible', texte: messageErreur(error) });
+    return;
+  }
+
+  const compte = await lireCompte();
+  preparerMessage({
+    type: 'succes',
+    titre: `Bonjour ${compte?.prenom ?? ''}, vous êtes ${accord(compte, 'connecté', 'connectée')}.`,
+    texte: numeroAtelierDemande()
+      ? 'Appuyez sur « M’inscrire » sous l’atelier choisi pour réserver votre place.'
+      : '',
+  });
+  // replace : le bouton « Retour » ne ramène pas sur le formulaire
+  window.location.replace(destinationApresConnexion(compte?.role));
+});

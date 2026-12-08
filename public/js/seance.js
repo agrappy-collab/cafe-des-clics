@@ -1,0 +1,243 @@
+// Page « Créer une séance » (seance.html) et « Modifier la séance » (seance.html?id=12).
+//
+// Les vérifications reprennent les contraintes de la table ateliers, pour un
+// message clair tout de suite. La base refuse de toute façon ce qui est hors
+// règles, et seuls les bénévoles ont le droit d'écrire (règles RLS).
+import { supabase } from './supabase.js';
+import { demarrerPage, exigerBenevole } from './auth.js';
+import {
+  afficherMessage, effacerMessage, preparerMessage, messageErreur, erreurChamp, patienter,
+} from './outils.js';
+import { dateDepuisChamps, champsDepuisDate, cleJour, moment } from './format.js';
+import { confirmer } from './dialogue.js';
+
+const formulaire = document.getElementById('formulaire');
+const zoneMessage = document.getElementById('zone-message');
+const chargement = document.getElementById('chargement');
+const champ = (id) => document.getElementById(id);
+
+const parametre = new URLSearchParams(window.location.search).get('id');
+const idSeance = /^\d{1,9}$/.test(parametre ?? '') ? Number(parametre) : null;
+
+let original = null; // la séance telle qu'elle est en base (modification)
+let inscrits = 0;
+
+const DUREES = [30, 60, 90, 120, 150, 180];
+const CHAMPS = ['titre', 'description', 'categorie', 'niveau', 'date', 'heure', 'places'];
+
+// --- Préparation de la page ---------------------------------------------------------
+
+// Liste des heures : de 8 h à 20 h (« 13 », affiché au format 24 h partout)
+function remplirHeures() {
+  for (let h = 8; h <= 20; h += 1) {
+    const valeur = String(h).padStart(2, '0');
+    champ('heure-h').append(new Option(valeur, valeur));
+  }
+}
+
+// Choisit une valeur dans une liste, en l'ajoutant si elle n'y est pas
+// (séance existante à 7 h 10, par exemple : on ne perd pas son heure).
+function choisir(liste, valeur) {
+  if (![...liste.options].some((option) => option.value === valeur)) {
+    liste.append(new Option(valeur, valeur));
+  }
+  liste.value = valeur;
+}
+
+async function preparer() {
+  champ('date').min = cleJour(new Date()); // pas de date passée dans le calendrier
+  remplirHeures();
+
+  if (parametre === null) { // création : formulaire vide
+    formulaire.hidden = false;
+    return;
+  }
+
+  champ('titre-page').textContent = 'Modifier la séance';
+  document.title = 'Modifier la séance, Le Café des Clics';
+
+  if (idSeance === null) {
+    afficherIntrouvable();
+    return;
+  }
+
+  chargement.hidden = false;
+  // La séance et son nombre d'inscrits (un bénévole a le droit de lire les inscriptions)
+  const [seance, comptage] = await Promise.all([
+    supabase.from('ateliers')
+      .select('id, titre, description, categorie, niveau, debut, duree_minutes, places')
+      .eq('id', idSeance)
+      .maybeSingle(),
+    supabase.from('inscriptions')
+      .select('id', { count: 'exact', head: true })
+      .eq('atelier_id', idSeance),
+  ]);
+  chargement.hidden = true;
+  if (seance.error || comptage.error || !seance.data) {
+    afficherIntrouvable(seance.error ?? comptage.error);
+    return;
+  }
+
+  original = seance.data;
+  inscrits = comptage.count ?? 0;
+  remplir(original);
+  formulaire.hidden = false;
+}
+
+function afficherIntrouvable(erreur = null) {
+  afficherMessage(zoneMessage, {
+    type: 'erreur',
+    titre: 'Séance introuvable.',
+    texte: erreur ? messageErreur(erreur) : 'Elle a peut-être été supprimée. Revenez à l’espace bénévole.',
+  });
+}
+
+function remplir(seance) {
+  champ('titre').value = seance.titre;
+  champ('description').value = seance.description ?? '';
+  cocher('categorie', seance.categorie);
+  cocher('niveau', seance.niveau);
+  const { jour, heure } = champsDepuisDate(new Date(seance.debut));
+  champ('date').value = jour;
+  const [h, m] = heure.split(':');
+  choisir(champ('heure-h'), h);
+  choisir(champ('heure-m'), m);
+  // Une séance déjà passée ne bloque pas le calendrier
+  if (jour < champ('date').min) champ('date').min = jour;
+  champ('duree').value = String(seance.duree_minutes);
+  champ('places').value = String(seance.places);
+
+  if (inscrits > 0) {
+    const minimum = Math.max(1, inscrits);
+    champ('places').min = String(minimum);
+    champ('places-aide').textContent = `De ${minimum} à 30 : ${inscrits} personne${inscrits > 1 ? 's sont déjà inscrites' : ' est déjà inscrite'}.`;
+  }
+}
+
+function cocher(nom, valeur) {
+  const bouton = formulaire.querySelector(`input[name="${nom}"][value="${valeur}"]`);
+  if (bouton) bouton.checked = true;
+}
+
+// --- Lecture et vérification du formulaire ----------------------------------------------
+
+function lireFormulaire() {
+  const titre = champ('titre').value.trim().replace(/\s+/g, ' ');
+  const description = champ('description').value.trim();
+  const categorie = formulaire.querySelector('input[name="categorie"]:checked')?.value ?? '';
+  const niveau = formulaire.querySelector('input[name="niveau"]:checked')?.value ?? '';
+  const jour = champ('date').value;
+  const heure = champ('heure-h').value ? `${champ('heure-h').value}:${champ('heure-m').value}` : '';
+  const duree = Number(champ('duree').value);
+  const placesTexte = champ('places').value.trim();
+  const places = Number(placesTexte);
+  const minimumPlaces = Math.max(1, inscrits);
+
+  const erreurs = [];
+  const verifier = (id, condition, texte) => {
+    if (condition) return;
+    erreurChamp(id, texte);
+    erreurs.push(id);
+  };
+
+  verifier('titre', titre.length >= 3 && titre.length <= 120, 'Entrez un titre de 3 à 120 caractères.');
+  verifier('description', description.length <= 600, 'La description est trop longue (600 caractères au plus).');
+  verifier('categorie', ['groupe', 'demarches', 'smartphone'].includes(categorie), 'Choisissez une catégorie.');
+  verifier('niveau', ['debutant', 'intermediaire', 'tous'].includes(niveau), 'Choisissez un niveau.');
+  verifier('date', /^\d{4}-\d{2}-\d{2}$/.test(jour), 'Choisissez une date.');
+  verifier('heure', /^\d{2}:\d{2}$/.test(heure), 'Choisissez une heure.');
+
+  let debut = null;
+  if (!erreurs.includes('date') && !erreurs.includes('heure')) {
+    debut = dateDepuisChamps(jour, heure);
+    const inchangee = original && new Date(original.debut).getTime() === debut.getTime();
+    verifier('date', inchangee || debut > new Date(), 'Cette date et cette heure sont déjà passées.');
+  }
+
+  verifier('places', /^\d+$/.test(placesTexte) && places >= minimumPlaces && places <= 30,
+    inscrits > 1
+      ? `Choisissez un nombre de ${minimumPlaces} à 30 : ${inscrits} personnes sont déjà inscrites.`
+      : 'Choisissez un nombre de places de 1 à 30.');
+
+  if (!DUREES.includes(duree)) erreurs.push('duree'); // impossible avec la liste, sauf bricolage
+
+  if (erreurs.length) {
+    let premier = champ(erreurs[0]);
+    if (['categorie', 'niveau'].includes(erreurs[0])) premier = formulaire.querySelector(`input[name="${erreurs[0]}"]`);
+    if (erreurs[0] === 'heure') premier = champ('heure-h');
+    premier?.focus();
+    return null;
+  }
+  return {
+    titre,
+    description: description || null,
+    categorie,
+    niveau,
+    debut: debut.toISOString(), // la base stocke en UTC
+    duree_minutes: duree,
+    places,
+  };
+}
+
+// --- Enregistrement ---------------------------------------------------------------------
+
+formulaire.addEventListener('submit', async (evenement) => {
+  evenement.preventDefault();
+  effacerMessage(zoneMessage);
+  CHAMPS.forEach((id) => erreurChamp(id));
+
+  const valeurs = lireFormulaire();
+  if (!valeurs) return;
+
+  const nouveauDebut = new Date(valeurs.debut);
+  const deplacee = original && new Date(original.debut).getTime() !== nouveauDebut.getTime();
+
+  // Alerte de déplacement : seulement s'il y a des inscrits à prévenir
+  if (deplacee && inscrits > 0) {
+    const ok = await confirmer({
+      titre: 'Déplacer cette séance ?',
+      rappel: {
+        titre: valeurs.titre,
+        texte: `Avant : ${moment(new Date(original.debut))}. Après : ${moment(nouveauDebut)}.`,
+      },
+      texte: `${inscrits} personne${inscrits > 1 ? 's sont inscrites' : ' est inscrite'}. Pensez à les prévenir du nouvel horaire : leurs numéros sont dans « Voir les inscrits », dans l’espace bénévole.`,
+      oui: 'Oui, déplacer la séance',
+      non: 'Non, revenir au formulaire',
+    });
+    if (!ok) return;
+  }
+
+  const finAttente = patienter(formulaire.querySelector('[type="submit"]'), 'Enregistrement…');
+  // .select('id') renvoie les lignes réellement écrites : 0 ligne = refusé
+  // par les règles RLS (Supabase ne renvoie pas d'erreur dans ce cas).
+  const { data, error } = original
+    ? await supabase.from('ateliers').update(valeurs).eq('id', original.id).select('id')
+    : await supabase.from('ateliers').insert(valeurs).select('id');
+
+  if (error || !data || data.length !== 1) {
+    finAttente();
+    if (String(error?.message).includes('PLACES_INSUFFISANTES')) {
+      erreurChamp('places', messageErreur(error));
+      champ('places').focus();
+      return;
+    }
+    afficherMessage(zoneMessage, {
+      type: 'erreur',
+      titre: 'La séance n’a pas été enregistrée.',
+      texte: error
+        ? messageErreur(error)
+        : 'Elle a peut-être été supprimée entre-temps, ou votre compte n’a pas ce droit.',
+    });
+    return;
+  }
+
+  preparerMessage({
+    type: 'succes',
+    titre: original ? 'La séance est modifiée.' : 'La séance est créée.',
+    texte: `« ${valeurs.titre} », ${moment(nouveauDebut)}.${deplacee && inscrits > 0 ? ' Pensez à prévenir les inscrits du nouvel horaire.' : ''}`,
+  });
+  window.location.replace(`espace-benevole.html#seance-${data[0].id}`);
+});
+
+const compte = await demarrerPage();
+if (exigerBenevole(compte)) await preparer();
