@@ -151,6 +151,11 @@ ul.sans-puces { list-style: none; margin: 0; padding: 0; }
   line-height: 1.1;
 }
 
+/* Sur ordinateur, le bloc dépliable « s'efface » : le menu et le bouton de
+   compte se placent directement dans la grille de l'en-tête. */
+.menu-deroulant { display: contents; }
+.bouton-menu { display: none; }
+
 .menu { grid-area: menu; }
 .menu ul { display: flex; flex-wrap: wrap; gap: 8px; }
 .menu a {
@@ -686,18 +691,48 @@ fieldset.champ legend { padding: 0; margin-bottom: 8px; }
   body { font-size: 19px; }
   .intro { font-size: 20px; }
 
-  /* En-tête : logo + bouton de compte, puis « connecté(e) », puis le menu */
+  /* En-tête : logo + bouton « Menu », puis « connecté(e) », puis le bloc
+     dépliable (liens du menu + Se connecter / Se déconnecter) */
   .entete .conteneur {
     grid-template-columns: 1fr auto;
     grid-template-areas:
-      "logo compte"
+      "logo bouton"
       "info info"
-      "menu menu";
+      "deroulant deroulant";
     gap: 14px 12px;
   }
   .logo-icone { width: 40px; height: 40px; border-radius: 12px; }
   .logo-nom { font-size: 22px; max-width: 5em; } /* « Le Café / des Clics » sur 2 lignes */
-  .bouton-compte { font-size: 18px; padding: 0 16px; }
+
+  .js .bouton-menu {
+    grid-area: bouton;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 2px solid var(--texte);
+    background: var(--blanc);
+    color: var(--texte);
+    font-size: 19px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .bouton-menu[aria-expanded="true"] { background: var(--texte); color: var(--blanc); }
+
+  .menu-deroulant {
+    grid-area: deroulant;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .js .menu-deroulant:not(.ouvert) { display: none; }
+
+  .menu ul { flex-direction: column; gap: 8px; }
+  .menu a { width: 100%; min-height: 56px; padding: 0 18px; border-radius: 14px; font-size: 20px; }
+  .bouton-compte { width: 100%; justify-content: center; font-size: 20px; }
+  .zone-compte:not(:has(.bouton-compte:not([hidden]))) { display: none; }
 
   .boutons { flex-direction: column; width: 100%; gap: 12px; }
   .bouton { width: 100%; padding: 0 20px; }

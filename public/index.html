@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="js/menu.js"></script>
   <script type="module" src="js/entete.js"></script>
 </head>
 <body>
@@ -24,6 +25,13 @@
       </span>
       <span class="logo-nom">Le Café des Clics</span>
     </a>
+    <button class="bouton-menu" type="button" aria-expanded="false" aria-controls="menu-deroulant">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+    <!-- Sur téléphone, ce bloc se déplie avec le bouton « Menu » (js/menu.js) ;
+         sur ordinateur, il est toujours affiché. -->
+    <div class="menu-deroulant" id="menu-deroulant">
     <nav class="menu" aria-label="Menu principal">
       <ul class="sans-puces">
         <li><a href="index.html">Accueil</a></li>
@@ -35,6 +43,7 @@
     <div class="zone-compte">
       <a class="bouton-compte" id="bouton-connexion" href="connexion.html">Se connecter</a>
       <button class="bouton-compte deconnexion" id="bouton-deconnexion" type="button" hidden>Se déconnecter</button>
+    </div>
     </div>
     <p class="info-compte" id="info-compte" hidden></p>
   </div>
