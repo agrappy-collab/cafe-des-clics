@@ -4,213 +4,90 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nos ateliers, Le Café des Clics</title>
-  <meta name="description" content="Ateliers gratuits en petit groupe à Limoges : premiers pas sur l'ordinateur, e-mails, photos, sécurité sur internet, appels vidéo, démarches en ligne et smartphone.">
+  <meta name="description" content="Ateliers gratuits en petit groupe à Limoges : premiers pas sur l'ordinateur, e-mails, photos, sécurité sur internet, appels vidéo. Inscription en ligne ou au café.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <script src="menu.js"></script>
+  <script type="module" src="js/ateliers.js"></script>
 </head>
 <body>
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 
+<!-- En-tête commun : js/auth.js affiche le bon bouton (Se connecter /
+     Se déconnecter), la ligne « connecté(e) » et les liens selon le rôle. -->
 <header class="entete">
   <div class="conteneur">
     <a class="logo" href="index.html">
       <span class="logo-icone">
-        <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FFFDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5"/></svg>
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5"/></svg>
       </span>
       <span class="logo-nom">Le Café des Clics</span>
     </a>
-    <button class="bouton-menu" type="button" aria-expanded="false" aria-controls="menu-principal">
-      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      Menu
-    </button>
-    <nav class="menu" id="menu-principal" aria-label="Menu principal">
+    <nav class="menu" aria-label="Menu principal">
       <ul class="sans-puces">
         <li><a href="index.html">Accueil</a></li>
-        <li><a href="ateliers.html" aria-current="page">Ateliers</a></li>
+        <li><a href="ateliers.html">Ateliers</a></li>
+        <li data-role="participant" hidden><a href="mon-espace.html">Mon espace</a></li>
+        <li data-role="benevole" hidden><a href="espace-benevole.html">Espace bénévole</a></li>
       </ul>
     </nav>
+    <div class="zone-compte">
+      <a class="bouton-compte" id="bouton-connexion" href="connexion.html">Se connecter</a>
+      <button class="bouton-compte deconnexion" id="bouton-deconnexion" type="button" hidden>Se déconnecter</button>
+    </div>
+    <p class="info-compte" id="info-compte" hidden></p>
   </div>
 </header>
 
-<main id="contenu">
+<main id="contenu" class="conteneur page">
 
-  <!-- Titre de la page -->
-  <section class="conteneur entete-page">
+  <div class="page-titre">
     <h1>Nos ateliers</h1>
-    <p class="intro">Des ateliers gratuits, en petit groupe, pour apprendre à votre rythme. Choisissez celui qui vous ressemble, nous vous accueillons avec un café.</p>
-    <ul class="sans-puces liste-atouts">
-      <li><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3E5B42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Gratuit</li>
-      <li><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3E5B42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.2c3 0 6 1.8 6 4.8"/></svg>6 personnes au maximum</li>
-      <li><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3E5B42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>Apportez votre appareil, ou utilisez les nôtres</li>
+    <p class="intro">Des ateliers gratuits, en petit groupe, pour apprendre à votre rythme. Choisissez une séance et inscrivez-vous, nous vous accueillons avec un café.</p>
+  </div>
+
+  <!-- Messages : inscription réussie, erreur... (remplis par js/ateliers.js) -->
+  <div id="zone-message" class="zone-message" aria-live="polite"></div>
+
+  <!-- Séances à venir, groupées par jour (remplies par js/ateliers.js) -->
+  <section id="liste-seances" class="empile" aria-label="Prochaines séances" aria-busy="true">
+    <p class="chargement">Chargement des ateliers…</p>
+  </section>
+  <noscript>
+    <p class="message message-erreur">Pour voir les places restantes et vous inscrire en ligne, votre navigateur doit autoriser JavaScript. Vous pouvez aussi vous inscrire au café ou par téléphone.</p>
+  </noscript>
+
+  <!-- Permanences : pas d'inscription, contenu fixe -->
+  <aside id="permanences" class="encadre-sauge" aria-labelledby="permanences-titre">
+    <h2 id="permanences-titre">Sans inscription</h2>
+    <p>Ces permanences sont ouvertes à tous : venez simplement aux heures indiquées.</p>
+    <ul class="sans-puces permanences">
+      <li><strong>Aide aux démarches en ligne</strong>Mercredi, de 14 h à 17 h</li>
+      <li><strong>Café-questions</strong>Vendredi, de 15 h à 17 h</li>
+      <li><strong>Permanence smartphone</strong>Samedi, de 10 h à 12 h</li>
     </ul>
-  </section>
-
-  <!-- Calendrier de la semaine -->
-  <section class="section section-claire" aria-labelledby="semaine-titre">
-    <div class="conteneur empile" style="gap: 24px">
-      <div class="semaine-entete">
-        <h2 id="semaine-titre">La semaine en un coup d’œil</h2>
-        <ul class="sans-puces legende" aria-label="Légende des couleurs">
-          <li><span class="groupe" aria-hidden="true"></span>Atelier en groupe</li>
-          <li><span class="demarches" aria-hidden="true"></span>Démarches</li>
-          <li><span class="smartphone" aria-hidden="true"></span>Smartphone</li>
-        </ul>
-      </div>
-
-      <div class="semaine">
-        <div class="jour">
-          <h3>Mardi</h3>
-          <div class="creneau groupe"><span class="creneau-heure">14 h</span><span class="creneau-titre">Premiers pas sur l’ordinateur</span></div>
-          <div class="creneau groupe"><span class="creneau-heure">16 h</span><span class="creneau-titre">Envoyer et recevoir des e-mails</span></div>
-        </div>
-        <div class="jour">
-          <h3>Mercredi</h3>
-          <div class="creneau demarches"><span class="creneau-heure">14 h à 18 h</span><span class="creneau-titre">Aide aux démarches en ligne</span></div>
-        </div>
-        <div class="jour">
-          <h3>Jeudi</h3>
-          <div class="creneau groupe"><span class="creneau-heure">14 h</span><span class="creneau-titre">Ranger et partager ses photos</span></div>
-          <div class="creneau groupe"><span class="creneau-heure">16 h</span><span class="creneau-titre">Internet en toute sécurité</span></div>
-        </div>
-        <div class="jour">
-          <h3>Vendredi</h3>
-          <div class="creneau groupe"><span class="creneau-heure">14 h</span><span class="creneau-titre">Appeler ses proches en vidéo</span></div>
-          <div class="creneau groupe"><span class="creneau-heure">16 h</span><span class="creneau-titre">Café-questions</span></div>
-        </div>
-        <div class="jour">
-          <h3>Samedi</h3>
-          <div class="creneau smartphone"><span class="creneau-heure">9 h 30 à 12 h 30</span><span class="creneau-titre">Permanence smartphone</span></div>
-        </div>
-      </div>
-
-      <p class="note-fermeture"><strong>Lundi et dimanche :</strong> le café est fermé.</p>
-    </div>
-  </section>
-
-  <!-- Liste des ateliers -->
-  <section id="tous-les-ateliers" class="conteneur section empile" style="gap: 32px" aria-labelledby="liste-titre">
-    <h2 id="liste-titre">Tous les ateliers</h2>
-    <div class="grille-cartes" style="grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 24px">
-
-      <article class="carte atelier groupe">
-        <span class="categorie">Atelier en groupe</span>
-        <h3>Premiers pas sur l’ordinateur</h3>
-        <p>Allumer l’ordinateur, se servir de la souris et du clavier, ouvrir un document.</p>
-        <dl>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-4h5v-4h5V8h6"/></svg><dt>Niveau :</dt><dd>Débutant</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><dt>Durée :</dt><dd>1 h 30</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><dt>Quand :</dt><dd>Mardi à 14 h</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="M9 13l2 2 4-4"/></svg><dt>Inscription :</dt><dd class="inscription">Sur inscription</dd></div>
-        </dl>
-      </article>
-
-      <article class="carte atelier groupe">
-        <span class="categorie">Atelier en groupe</span>
-        <h3>Envoyer et recevoir des e-mails</h3>
-        <p>Créer son adresse, lire ses messages, répondre et joindre un document.</p>
-        <dl>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-4h5v-4h5V8h6"/></svg><dt>Niveau :</dt><dd>Débutant</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><dt>Durée :</dt><dd>1 h 30</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><dt>Quand :</dt><dd>Mardi à 16 h</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="M9 13l2 2 4-4"/></svg><dt>Inscription :</dt><dd class="inscription">Sur inscription</dd></div>
-        </dl>
-      </article>
-
-      <article class="carte atelier groupe">
-        <span class="categorie">Atelier en groupe</span>
-        <h3>Ranger et partager ses photos</h3>
-        <p>Copier les photos du téléphone, les classer et les envoyer à la famille.</p>
-        <dl>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-4h5v-4h5V8h6"/></svg><dt>Niveau :</dt><dd>Un peu à l’aise</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><dt>Durée :</dt><dd>1 h 30</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><dt>Quand :</dt><dd>Jeudi à 14 h</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="M9 13l2 2 4-4"/></svg><dt>Inscription :</dt><dd class="inscription">Sur inscription</dd></div>
-        </dl>
-      </article>
-
-      <article class="carte atelier groupe">
-        <span class="categorie">Atelier en groupe</span>
-        <h3>Internet en toute sécurité</h3>
-        <p>Reconnaître les arnaques, choisir de bons mots de passe, acheter en ligne sereinement.</p>
-        <dl>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-4h5v-4h5V8h6"/></svg><dt>Niveau :</dt><dd>Un peu à l’aise</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><dt>Durée :</dt><dd>1 h 30</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><dt>Quand :</dt><dd>Jeudi à 16 h</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="M9 13l2 2 4-4"/></svg><dt>Inscription :</dt><dd class="inscription">Sur inscription</dd></div>
-        </dl>
-      </article>
-
-      <article class="carte atelier groupe">
-        <span class="categorie">Atelier en groupe</span>
-        <h3>Appeler ses proches en vidéo</h3>
-        <p>Voir ses enfants et petits-enfants à l’écran, pas à pas, sur téléphone ou tablette.</p>
-        <dl>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-4h5v-4h5V8h6"/></svg><dt>Niveau :</dt><dd>Débutant</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><dt>Durée :</dt><dd>1 h</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><dt>Quand :</dt><dd>Vendredi à 14 h</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="M9 13l2 2 4-4"/></svg><dt>Inscription :</dt><dd class="inscription">Sur inscription</dd></div>
-        </dl>
-      </article>
-
-      <article class="carte atelier groupe">
-        <span class="categorie">Atelier en groupe</span>
-        <h3>Café-questions</h3>
-        <p>Une question qui vous trotte dans la tête ? Venez la poser autour d’un café.</p>
-        <dl>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-4h5v-4h5V8h6"/></svg><dt>Niveau :</dt><dd>Tous niveaux</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><dt>Durée :</dt><dd>1 h 30</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><dt>Quand :</dt><dd>Vendredi à 16 h</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="M9 13l2 2 4-4"/></svg><dt>Inscription :</dt><dd class="inscription">Sans inscription</dd></div>
-        </dl>
-      </article>
-
-      <article class="carte atelier demarches">
-        <span class="categorie">Démarches</span>
-        <h3>Aide aux démarches en ligne</h3>
-        <p>Impôts, retraite, CAF, Ameli : un bénévole vous accompagne en tête-à-tête. Pensez à vos papiers.</p>
-        <dl>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-4h5v-4h5V8h6"/></svg><dt>Niveau :</dt><dd>Tous niveaux</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><dt>Durée :</dt><dd>30 min à 1 h</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><dt>Quand :</dt><dd>Mercredi, de 14 h à 18 h</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="M9 13l2 2 4-4"/></svg><dt>Inscription :</dt><dd class="inscription">Sans inscription</dd></div>
-        </dl>
-      </article>
-
-      <article class="carte atelier smartphone">
-        <span class="categorie">Smartphone</span>
-        <h3>Permanence smartphone</h3>
-        <p>Réglages, messages, applications : apportez votre téléphone, nous regardons ensemble.</p>
-        <dl>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-4h5v-4h5V8h6"/></svg><dt>Niveau :</dt><dd>Tous niveaux</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><dt>Durée :</dt><dd>Environ 30 min</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><dt>Quand :</dt><dd>Samedi, de 9 h 30 à 12 h 30</dd></div>
-          <div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="M9 13l2 2 4-4"/></svg><dt>Inscription :</dt><dd class="inscription">Sans inscription</dd></div>
-        </dl>
-      </article>
-
-    </div>
-  </section>
+  </aside>
 
   <!-- Comment s'inscrire -->
-  <section class="conteneur" style="padding-bottom: 80px" aria-labelledby="inscription-titre">
-    <div class="inscription-bloc">
-      <div class="titre-section">
-        <h2 id="inscription-titre">Comment s’inscrire ?</h2>
-        <p>Choisissez la façon qui vous convient le mieux. Pas besoin d’ordinateur pour s’inscrire !</p>
+  <section class="inscription-bloc" aria-labelledby="inscription-titre">
+    <div class="titre-section">
+      <h2 id="inscription-titre">Comment s’inscrire ?</h2>
+      <p>Choisissez la façon qui vous convient le mieux.</p>
+    </div>
+    <div class="etapes">
+      <div class="etape">
+        <p class="etape-titre"><span class="etape-numero" aria-hidden="true">1</span>En ligne</p>
+        <p>Créez votre compte une seule fois, puis appuyez sur « M’inscrire » sous la séance choisie.</p>
       </div>
-      <div class="etapes">
-        <div class="etape">
-          <p class="etape-titre"><span class="etape-numero" aria-hidden="true">1</span>Passez au café</p>
-          <p>Du mardi au samedi, aux heures d’ouverture. Un bénévole note votre nom.</p>
-        </div>
-        <div class="etape">
-          <p class="etape-titre"><span class="etape-numero" aria-hidden="true">2</span>Appelez-nous</p>
-          <!-- À COMPLÉTER : numéro réel -->
-          <p>Au 05 55 [À COMPLÉTER], pendant les heures d’ouverture.</p>
-        </div>
+      <div class="etape">
+        <p class="etape-titre"><span class="etape-numero" aria-hidden="true">2</span>Passez au café</p>
+        <p>Du mardi au samedi, aux heures d’ouverture. Un bénévole vous inscrit.</p>
+      </div>
+      <div class="etape">
+        <p class="etape-titre"><span class="etape-numero" aria-hidden="true">3</span>Appelez-nous</p>
+        <!-- À COMPLÉTER : numéro réel -->
+        <p>Au 05 55 [À COMPLÉTER], pendant les heures d’ouverture.</p>
       </div>
     </div>
   </section>

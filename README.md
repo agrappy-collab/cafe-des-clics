@@ -1,23 +1,66 @@
 # Le Café des Clics
 
-Site vitrine **d'exercice** d'un café-atelier associatif **fictif** à Limoges, où l'on aide les personnes peu à l'aise avec le numérique (ateliers débutants, démarches en ligne, permanence smartphone).
+Site **d'exercice** d'un café-atelier associatif **fictif** à Limoges, où l'on aide les personnes peu à l'aise avec le numérique (ateliers débutants, démarches en ligne, permanence smartphone).
 
 Réalisé en suivant la vidéo « Deviens un expert IA avec Claude en 6h » : maquette avec Claude Design, puis développement avec Claude Code.
 
-## Technique
+Sur la branche `mvp-inscriptions`, le site devient une **application d'inscription aux ateliers** : les participants créent un compte, s'inscrivent aux séances et se désinscrivent ; les bénévoles gèrent les séances (à venir). La base ne contient que des **données fictives**.
 
-Site statique, sans framework ni étape de build :
+## Organisation
 
-- `index.html` : page d'accueil
-- `ateliers.html` : calendrier de la semaine, liste des ateliers, inscription
-- `style.css` : mise en forme commune, responsive (une règle de mise en page sous 760 px)
-- `menu.js` : menu repliable sur mobile (le menu reste affiché si JavaScript est désactivé)
+```
+netlify.toml        publish = "public" : seul le dossier public/ est mis en ligne
+public/             le site (HTML, CSS, JavaScript), sans étape de build
+  index.html          accueil
+  ateliers.html       séances à venir, places restantes, inscription
+  connexion.html      connexion par identifiant (sans adresse mail)
+  creer-compte.html   création d'un compte participant
+  mon-espace.html     mes ateliers, désinscription
+  style.css           mise en forme commune, responsive (règles mobiles sous 760 px)
+  js/                 un module par rôle :
+    config.js           adresse du projet Supabase et clé publique
+    supabase.js         client Supabase (bibliothèque en version figée)
+    auth.js             compte connecté, en-tête, redirections
+    outils.js           identifiant, messages, erreurs traduites, formulaires
+    format.js           dates à l'heure de Paris (« mardi 12 janvier, 14 h »)
+    seances.js          cartes des séances, désinscription
+    dialogue.js         fenêtre de confirmation
+    ateliers.js, connexion.js, creer-compte.js, mon-espace.js, entete.js : une par page
+supabase/           base de données (à exécuter dans l'éditeur SQL de Supabase)
+  001_schema.sql      tables, règles de sécurité (RLS), fonctions
+  002_donnees_test.sql  séances fictives des 3 prochaines semaines
+tests/              tests automatiques de la base (voir tests/README.md)
+```
 
-Accessibilité pensée pour un public senior : police Atkinson Hyperlegible, texte de 19 à 23 px, boutons de 64 px de haut, fort contraste, lien d'évitement, focus clavier visible.
+## Sécurité, en bref
+
+- **Les droits sont dans la base**, pas dans les pages : règles RLS sur toutes les tables, inscription et désinscription uniquement par des fonctions SQL qui vérifient tout (places, doublons, séance commencée). Une séance pleine refuse toute inscription, même en contournant la page.
+- La clé `sb_publishable_...` de `public/js/config.js` est **faite pour être publique**. La clé secrète (`sb_secret_...`) ne doit **jamais** entrer dans ce dépôt.
+- Les textes venant de la base sont affichés avec `textContent`, jamais `innerHTML` (protection contre les failles XSS).
+- Après la connexion, seules quelques pages du site sont acceptées comme destination.
+
+## Accessibilité
+
+Pensée pour un public senior : police Atkinson Hyperlegible, texte de 19 à 23 px, boutons de 64 px de haut, fort contraste, catégories reconnaissables par une forme et un texte (pas seulement la couleur), lien d'évitement, focus clavier visible, messages lus par les lecteurs d'écran.
 
 ## Lancer en local
 
-Ouvrir `index.html` dans un navigateur. Rien à installer.
+Les pages utilisent des modules JavaScript : il faut un petit serveur local (ouvrir le fichier directement ne suffit plus).
+
+```
+cd public
+python -m http.server 8000
+```
+
+Puis ouvrir http://localhost:8000 dans le navigateur.
+
+## Premier bénévole
+
+Créer le compte depuis la page « Créer mon compte », puis dans l'éditeur SQL de Supabase :
+
+```sql
+update public.profils set role = 'benevole' where identifiant = 'marie.martin';
+```
 
 ## À compléter
 

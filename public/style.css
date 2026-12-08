@@ -1,6 +1,7 @@
 /* =============================================================================
-   Le Café des Clics : feuille de style commune aux deux pages
-   Traduite de la maquette Claude Design (dossier ../maquette/)
+   Le Café des Clics : feuille de style commune à toutes les pages
+   Site vitrine (maquette du 2 décembre) + application d'inscription
+   (maquette du 7 décembre : en-tête, formulaires, séances, messages)
    ============================================================================= */
 
 /* --- 1. Variables : toutes les couleurs et tailles réutilisées ------------- */
@@ -8,11 +9,14 @@
   /* Couleurs de base */
   --creme: #FBF5EC;
   --blanc-casse: #FFFDF8;
+  --blanc: #FFFFFF;
   --sable: #F3E4CF;
   --bordure: #EADCC8;
+  --bordure-champ: #7A6A5D;
   --texte: #33261D;
   --texte-doux: #5C4A3D;
   --terracotta: #B4532F;      /* accent : boutons principaux */
+  --terracotta-clair: #F6E3D9;
   --terracotta-fonce: #8A3B20;
   --terracotta-titre: #A4472A;
   --lien: #9A4426;
@@ -20,8 +24,12 @@
   --sauge: #DCE5D3;
   --sauge-fonce: #3E5B42;
   --sauge-encre: #2F4733;
+  --rouge: #9B2C1F;           /* erreurs et suppression */
+  --rouge-clair: #FBE4DE;
+  --gris-complet: #E9E3DA;
 
-  /* Une couleur par type de service (toujours doublée d'une étiquette écrite) */
+  /* Une couleur par type d'atelier (toujours doublée d'une étiquette écrite
+     et d'une forme : rond, triangle, carré) */
   --groupe-fond: #E6EDDF;     --groupe-bord: #C9D6BE;     --groupe-encre: #2F4733;
   --demarches-fond: #FAE6DC;  --demarches-bord: #EEC9B6;  --demarches-encre: #8A3B20;
   --smartphone-fond: #F6EAD7; --smartphone-bord: #E6D2B0; --smartphone-encre: #6B4A1F;
@@ -63,11 +71,16 @@ p { margin: 0; }
 a { color: var(--lien); }
 a:hover { color: var(--lien-survol); }
 
+button, input, select, textarea { font-family: inherit; }
+
 /* Focus très visible pour la navigation au clavier */
-a:focus-visible, button:focus-visible {
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, [tabindex="-1"]:focus-visible {
   outline: 4px solid var(--sauge-fonce);
   outline-offset: 3px;
 }
+
+[hidden] { display: none !important; }
 
 ul.sans-puces { list-style: none; margin: 0; padding: 0; }
 
@@ -93,33 +106,38 @@ ul.sans-puces { list-style: none; margin: 0; padding: 0; }
 }
 .lien-evitement:focus { left: 8px; }
 
-/* --- 3. En-tête et menu -------------------------------------------------------- */
+/* --- 3. En-tête (maquette de l'application) --------------------------------- */
+/* Logo et bouton de compte en haut ; « connecté(e) : ... » et menu en pilules
+   en dessous, toujours visibles (pas de menu à déplier). */
 .entete {
-  background: var(--blanc-casse);
+  background: var(--blanc);
   border-bottom: 2px solid var(--bordure);
 }
 .entete .conteneur {
-  padding-top: 18px;
-  padding-bottom: 18px;
-  display: flex;
-  flex-wrap: wrap;
+  padding-top: 16px;
+  padding-bottom: 14px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "logo menu compte"
+    "info info info";
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  gap: 12px 24px;
 }
 
 .logo {
+  grid-area: logo;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   text-decoration: none;
   color: var(--texte);
 }
 .logo:hover { color: var(--texte); }
 .logo-icone {
-  width: 56px;
-  height: 56px;
-  border-radius: 18px;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
   background: var(--terracotta);
   display: flex;
   align-items: center;
@@ -128,41 +146,59 @@ ul.sans-puces { list-style: none; margin: 0; padding: 0; }
 }
 .logo-nom {
   font-family: var(--police-titre);
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 600;
   line-height: 1.1;
 }
 
-.menu ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.menu { grid-area: menu; }
+.menu ul { display: flex; flex-wrap: wrap; gap: 8px; }
 .menu a {
   display: inline-flex;
   align-items: center;
-  min-height: 52px;
-  padding: 0 18px;
-  border-radius: 14px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 2px solid var(--bordure);
   color: var(--texte);
-  font-weight: 700;
+  font-size: 19px;
   text-decoration: none;
 }
-.menu a:hover { background: var(--sable); }
-.menu a[aria-current="page"] { background: var(--sauge); color: var(--sauge-encre); }
+.menu a:hover { background: var(--sable); color: var(--texte); }
+.menu a[aria-current="page"] {
+  background: var(--terracotta-clair);
+  border-color: var(--terracotta);
+  color: var(--terracotta-fonce);
+  font-weight: 700;
+}
 
-/* Bouton « Menu » : caché sur ordinateur, visible sur mobile */
-.bouton-menu {
-  display: none;
+.zone-compte { grid-area: compte; }
+.bouton-compte {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 52px;
-  padding: 0 18px;
-  border-radius: 14px;
-  border: 2px solid var(--sauge-fonce);
-  background: var(--sauge);
-  color: var(--sauge-encre);
-  font-family: inherit;
+  min-height: 56px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: none;
+  background: var(--terracotta);
+  color: var(--blanc);
   font-size: 19px;
   font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 }
+.bouton-compte:hover { color: var(--blanc); filter: brightness(.9); }
+/* « Se déconnecter » : foncé et très visible (ordinateurs partagés du café) */
+.bouton-compte.deconnexion { background: var(--texte); padding: 0 18px; }
+
+.info-compte {
+  grid-area: info;
+  font-size: 19px;
+  color: var(--texte-doux);
+}
+.info-compte strong { color: var(--texte); }
 
 /* --- 4. Boutons -------------------------------------------------------------- */
 .boutons { display: flex; flex-wrap: wrap; gap: 16px; }
@@ -175,15 +211,42 @@ ul.sans-puces { list-style: none; margin: 0; padding: 0; }
   min-height: 64px;
   padding: 0 32px;
   border-radius: 999px;
+  border: none;
   font-size: 21px;
   font-weight: 700;
   text-decoration: none;
+  cursor: pointer;
   transition: filter .15s, background .15s;
 }
+.bouton:disabled { cursor: wait; opacity: .7; }
 .bouton-principal { background: var(--terracotta); color: var(--blanc-casse); }
 .bouton-principal:hover { color: var(--blanc-casse); filter: brightness(.9); }
-.bouton-secondaire { border: 3px solid var(--terracotta); color: var(--terracotta-fonce); }
+.bouton-secondaire { background: transparent; border: 3px solid var(--terracotta); color: var(--terracotta-fonce); }
 .bouton-secondaire:hover { background: var(--sable); color: var(--terracotta-fonce); }
+.bouton-sauge { background: var(--sauge-fonce); color: var(--blanc); }
+.bouton-sauge:hover { color: var(--blanc); filter: brightness(.9); }
+.bouton-sauge-contour { background: var(--blanc); border: 3px solid var(--sauge-fonce); color: var(--sauge-encre); }
+.bouton-sauge-contour:hover { background: #E2EBE1; color: var(--sauge-encre); }
+.bouton-neutre { background: var(--blanc); border: 3px solid var(--texte); color: var(--texte); }
+.bouton-neutre:hover { background: var(--sable); color: var(--texte); }
+.bouton-danger { background: var(--rouge); color: var(--blanc); }
+.bouton-danger:hover { color: var(--blanc); filter: brightness(.9); }
+.bouton-large { width: 100%; }
+
+/* Bouton d'apparence « lien » (ex. « Me désinscrire » sur une carte) */
+.bouton-lien {
+  align-self: center;
+  min-height: 48px;
+  padding: 0 12px;
+  border: none;
+  background: none;
+  color: var(--terracotta-fonce);
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
 
 .lien-fleche {
   display: inline-flex;
@@ -194,7 +257,7 @@ ul.sans-puces { list-style: none; margin: 0; padding: 0; }
   font-size: 21px;
 }
 
-/* Pastilles (« Café-atelier associatif », « Gratuit »...) */
+/* Pastilles (« Café-atelier associatif »...) */
 .pastille {
   display: inline-block;
   padding: 8px 18px;
@@ -208,19 +271,7 @@ ul.sans-puces { list-style: none; margin: 0; padding: 0; }
 .liste-coches { display: flex; flex-wrap: wrap; gap: 12px 28px; font-weight: 700; }
 .liste-coches li { display: flex; align-items: center; gap: 10px; }
 
-.liste-atouts { display: flex; flex-wrap: wrap; gap: 12px; }
-.liste-atouts li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 18px;
-  border-radius: 999px;
-  background: var(--blanc-casse);
-  border: 2px solid var(--bordure);
-  font-weight: 700;
-}
-
-/* --- 5. Sections ------------------------------------------------------------- */
+/* --- 5. Sections (accueil) ---------------------------------------------------- */
 .section { padding-top: 80px; padding-bottom: 80px; }
 .section-claire {
   background: var(--blanc-casse);
@@ -231,7 +282,6 @@ ul.sans-puces { list-style: none; margin: 0; padding: 0; }
 .titre-section { display: flex; flex-direction: column; gap: 10px; }
 .titre-section p { font-size: 22px; color: var(--texte-doux); }
 
-/* Accueil : bandeau principal */
 .hero {
   padding-top: 64px;
   padding-bottom: 80px;
@@ -268,7 +318,6 @@ ul.sans-puces { list-style: none; margin: 0; padding: 0; }
 .photo-a-venir p { font-size: 18px; color: var(--texte-doux); max-width: 22em; }
 .photo-a-venir strong { color: var(--texte); }
 
-/* Cartes (services et ateliers) */
 .grille-cartes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -306,7 +355,6 @@ ul.sans-puces { list-style: none; margin: 0; padding: 0; }
 .demarches  { background: var(--demarches-fond);  border-color: var(--demarches-bord);  --encre: var(--demarches-encre); }
 .smartphone { background: var(--smartphone-fond); border-color: var(--smartphone-bord); --encre: var(--smartphone-encre); }
 
-/* Horaires et « Venir nous voir » */
 .deux-blocs { display: flex; flex-wrap: wrap; gap: 28px; }
 .bloc {
   flex: 1 1 460px;
@@ -331,86 +379,226 @@ ul.sans-puces { list-style: none; margin: 0; padding: 0; }
 .coordonnee { display: flex; gap: 14px; font-size: 22px; }
 .coordonnee svg { flex-shrink: 0; margin-top: 2px; }
 
-/* --- 6. Page Ateliers ------------------------------------------------------- */
-.entete-page {
-  padding-top: 56px;
-  padding-bottom: 48px;
+/* --- 6. Pages de l'application -------------------------------------------------- */
+.page {
+  padding-top: 36px;
+  padding-bottom: 64px;
   display: flex;
   flex-direction: column;
+  gap: 32px;
+}
+.page-etroite { max-width: 720px; }  /* formulaires : lignes courtes, plus lisibles */
+.page-titre { display: flex; flex-direction: column; gap: 10px; }
+.page-titre h1 { font-weight: 700; font-size: clamp(34px, 4.4vw, 48px); }
+.page-titre p { font-size: 21px; }
+
+.chargement { font-size: 21px; color: var(--texte-doux); }
+
+/* Messages : succès (bandeau sauge) et erreur (encadré rouge) */
+.message {
+  display: flex;
+  gap: 12px;
   align-items: flex-start;
+  border-radius: 18px;
+  padding: 16px 18px;
+}
+.message:focus { outline: none; }
+.message svg { flex: none; margin-top: 2px; }
+.message-titre { font-weight: 700; font-size: 21px; }
+.message-succes { background: var(--sauge-fonce); color: var(--blanc); }
+.message-erreur { background: var(--rouge-clair); border: 3px solid var(--rouge); color: #7A2216; }
+.message-info { background: var(--blanc); border: 2px solid var(--bordure); }
+.zone-message:empty, .zone-message-haut:empty { display: none; }
+.zone-message-haut { padding-top: 24px; }
+
+/* Encadré d'aide (« Mot de passe oublié ? ») */
+.encadre {
+  background: var(--blanc);
+  border: 2px solid var(--bordure);
+  border-radius: 18px;
+  padding: 16px 18px;
+}
+
+/* Formulaires */
+.formulaire { display: flex; flex-direction: column; gap: 24px; }
+.champ { display: flex; flex-direction: column; gap: 8px; }
+.champ label, .champ legend { font-weight: 700; font-size: 21px; }
+.champ .aide { font-size: 19px; color: var(--texte-doux); }
+.champ input[type="text"], .champ input[type="tel"], .champ input[type="password"],
+.champ input[type="number"], .champ input[type="date"], .champ input[type="time"],
+.champ select, .champ textarea {
+  width: 100%;
+  min-height: 64px;
+  padding: 0 18px;
+  border: 2px solid var(--bordure-champ);
+  border-radius: 14px;
+  background: var(--blanc);
+  color: var(--texte);
+  font-size: 21px;
+}
+.champ textarea { padding: 14px 18px; line-height: 1.4; resize: vertical; }
+.champ [aria-invalid="true"] { border: 3px solid var(--rouge); background: #FFF8F6; }
+.erreur-champ {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--rouge);
+}
+.erreur-champ::before { content: "⚠"; flex: none; }
+
+.avec-bouton { display: flex; gap: 10px; }
+.avec-bouton input { flex: 1; min-width: 0; }
+.bouton-afficher {
+  flex: none;
+  min-height: 64px;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: 2px solid var(--texte);
+  background: var(--blanc);
+  color: var(--texte);
+  font-size: 19px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Choix (boutons radio larges, ex. Madame / Monsieur) */
+fieldset.champ { margin: 0; padding: 0; border: none; }
+fieldset.champ legend { padding: 0; margin-bottom: 8px; }
+.choix { display: flex; flex-wrap: wrap; gap: 10px; }
+.choix label {
+  flex: 1 1 180px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 0 16px;
+  border: 2px solid #C9B8A3;
+  border-radius: 14px;
+  background: var(--blanc);
+  font-size: 21px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.choix input { width: 26px; height: 26px; margin: 0; accent-color: var(--sauge-fonce); flex: none; }
+.choix label:has(input:checked) { border: 3px solid var(--sauge-fonce); background: #E2EBE1; font-weight: 700; }
+
+.separation { padding-top: 20px; border-top: 2px solid var(--bordure); display: flex; flex-direction: column; gap: 12px; }
+
+/* Étiquette de catégorie, avec une forme pour ne pas dépendre de la couleur */
+.categorie {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 0;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--encre);
+}
+.categorie::before { content: ""; flex: none; width: 12px; height: 12px; background: var(--encre); }
+.categorie.groupe::before { border-radius: 50%; }
+.categorie.demarches::before {
+  width: 0; height: 0; background: none;
+  border-left: 7px solid transparent; border-right: 7px solid transparent;
+  border-bottom: 12px solid var(--encre);
+}
+.categorie.smartphone::before { border-radius: 3px; }
+
+/* Liste des séances, groupées par jour */
+.jour-seances { display: flex; flex-direction: column; gap: 18px; }
+.jour-seances > h2 {
+  font-size: 27px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--texte);
+}
+.grille-seances {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
   gap: 20px;
 }
-
-.semaine-entete {
+.seance {
+  background: var(--blanc);
+  border: 2px solid var(--bordure);
+  border-radius: 22px;
+  padding: 22px 20px;
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 32px;
+  flex-direction: column;
+  gap: 12px;
+  scroll-margin-top: 20px;
 }
-.legende { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 18px; font-weight: 700; }
-.legende li { display: flex; align-items: center; gap: 8px; }
-.legende span { width: 22px; height: 22px; border-radius: 7px; border: 2px solid; }
-.legende .groupe { border-color: #8FA785; }
-.legende .demarches { border-color: #D49A7E; }
-.legende .smartphone { border-color: #C9A970; }
+.seance:focus { outline: 4px solid var(--sauge-fonce); outline-offset: 3px; }
+.seance.est-inscrit { border: 3px solid var(--sauge-fonce); }
+.seance h3 { font-size: 26px; }
+.seance-moment { font-size: 21px; font-weight: 700; }
+.seance-niveau { font-size: 19px; color: var(--texte-doux); }
+.seance-niveau strong { color: var(--texte); }
+.seance-description { font-size: 20px; flex-grow: 1; }
+.seance-places { font-size: 21px; font-weight: 700; color: var(--sauge-fonce); }
+.seance-places.plein { color: var(--texte-doux); }
+.seance .bouton { width: 100%; margin-top: 4px; }
 
-.semaine {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
+.bouton-complet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 64px;
+  border-radius: 999px;
+  background: var(--gris-complet);
+  color: #4F4339;
+  border: 2px dashed #A89A8C;
+  font-size: 22px;
+  font-weight: 700;
+  cursor: not-allowed;
 }
-.jour { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.jour h3 {
-  padding: 12px 16px;
-  border-radius: 14px;
+.etat-inscrit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 8px 16px;
+  border-radius: 999px;
   background: var(--sauge-fonce);
-  color: var(--creme);
-  font-family: var(--police-texte);
-  font-size: 21px;
+  color: var(--blanc);
+  font-size: 22px;
   font-weight: 700;
   text-align: center;
 }
-.creneau {
-  padding: 14px 16px;
-  border-width: 2px;          /* pas « border: 2px solid » : ça écraserait la couleur */
-  border-style: solid;        /* de bordure donnée par .groupe, .demarches...     */
-  border-radius: 16px;
+
+/* État vide (« Vous n'êtes inscrit à aucun atelier ») */
+.vide {
+  background: var(--blanc);
+  border: 2px dashed #C9B8A3;
+  border-radius: 22px;
+  padding: 32px 22px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
 }
-.creneau-heure { font-weight: 700; color: var(--encre); font-size: 18px; }
-.creneau-titre { font-size: 19px; line-height: 1.35; }
-.note-fermeture { font-size: 19px; color: var(--texte-doux); }
-.note-fermeture strong { color: var(--texte); }
+.vide-titre { font-family: var(--police-titre); font-weight: 600; font-size: 26px; line-height: 1.25; }
 
-.atelier { padding: 30px; gap: 14px; }
-.atelier .categorie {
-  padding: 4px 14px;
-  border-radius: 999px;
-  background: var(--blanc-casse);
-  color: var(--encre);
-  font-size: 17px;
-  font-weight: 700;
-}
-.atelier p { flex-grow: 1; }
-.atelier dl {
-  margin: 4px 0 0;
-  width: 100%;
+/* Permanences sans inscription */
+.encadre-sauge {
+  background: #E2EBE1;
+  border-radius: 22px;
+  padding: 24px 22px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-top: 14px;
-  border-top: 2px solid;
-  border-color: inherit;
+  gap: 16px;
 }
-.atelier dl div { display: flex; align-items: center; gap: 10px; }
-.atelier dl svg { stroke: var(--encre); flex-shrink: 0; }
-.atelier dt { font-weight: 700; }
-.atelier dd { margin: 0; }
-.atelier .inscription { font-weight: 700; color: var(--encre); }
+.encadre-sauge h2 { font-size: 27px; font-weight: 700; color: var(--sauge-encre); }
+.permanences { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.permanences li { background: var(--blanc); border-radius: 16px; padding: 14px 16px; }
+.permanences strong { display: block; font-size: 21px; }
 
+/* « Comment s'inscrire ? » */
 .inscription-bloc {
   background: var(--sauge);
   border-radius: var(--rayon);
@@ -420,12 +608,7 @@ ul.sans-puces { list-style: none; margin: 0; padding: 0; }
   gap: 28px;
 }
 .inscription-bloc h2 { color: var(--sauge-encre); }
-.inscription-bloc > div > p { font-size: 22px; }
-.etapes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 20px;
-}
+.etapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
 .etape {
   background: var(--blanc-casse);
   border-radius: 22px;
@@ -447,6 +630,30 @@ ul.sans-puces { list-style: none; margin: 0; padding: 0; }
   font-size: 21px;
   flex-shrink: 0;
 }
+
+/* Fenêtre de confirmation (élément <dialog>) */
+.dialogue {
+  width: min(560px, calc(100% - 40px));
+  border: none;
+  border-radius: 26px;
+  padding: 28px 22px;
+  background: var(--blanc);
+  color: var(--texte);
+}
+.dialogue::backdrop { background: rgba(51, 38, 29, .62); }
+.dialogue-contenu { display: flex; flex-direction: column; gap: 18px; }
+.dialogue h2 { font-size: 29px; font-weight: 700; }
+.dialogue.danger { border-top: 10px solid var(--rouge); }
+.dialogue-rappel {
+  background: var(--creme);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dialogue-rappel strong { font-size: 21px; }
+.dialogue-boutons { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
 
 /* --- 7. Pied de page ------------------------------------------------------- */
 .pied { background: var(--sauge-fonce); color: var(--creme); }
@@ -479,19 +686,19 @@ ul.sans-puces { list-style: none; margin: 0; padding: 0; }
   body { font-size: 19px; }
   .intro { font-size: 20px; }
 
-  .logo-icone { width: 46px; height: 46px; border-radius: 14px; }
-  .logo-nom { font-size: 21px; line-height: 1.15; max-width: 5em; } /* « Le Café / des Clics » sur 2 lignes */
-  .entete .conteneur { padding-top: 14px; padding-bottom: 14px; gap: 12px; }
-  .logo { gap: 10px; }
+  /* En-tête : logo + bouton de compte, puis « connecté(e) », puis le menu */
+  .entete .conteneur {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "logo compte"
+      "info info"
+      "menu menu";
+    gap: 14px 12px;
+  }
+  .logo-icone { width: 40px; height: 40px; border-radius: 12px; }
+  .logo-nom { font-size: 22px; max-width: 5em; } /* « Le Café / des Clics » sur 2 lignes */
+  .bouton-compte { font-size: 18px; padding: 0 16px; }
 
-  /* Le menu se replie derrière le bouton « Menu » (seulement si JavaScript marche) */
-  .js .bouton-menu { display: inline-flex; }
-  .js .menu { display: none; width: 100%; }
-  .js .menu.ouvert { display: block; }
-  .menu ul { flex-direction: column; }
-  .menu a { width: 100%; }
-
-  /* Les boutons prennent toute la largeur : plus faciles à toucher */
   .boutons { flex-direction: column; width: 100%; gap: 12px; }
   .bouton { width: 100%; padding: 0 20px; }
   .liste-coches { flex-direction: column; gap: 6px; }
@@ -511,17 +718,9 @@ ul.sans-puces { list-style: none; margin: 0; padding: 0; }
   .bloc { padding: 26px 24px; gap: 16px; }
   .horaires, .coordonnee { font-size: 20px; }
 
-  .entete-page { padding-top: 28px; padding-bottom: 36px; gap: 16px; }
-  .semaine { grid-template-columns: 1fr; gap: 18px; }
-  .jour h3 { text-align: left; padding: 8px 16px; font-size: 20px; }
-
-  .inscription-bloc { padding: 26px 24px; }
+  .page { padding-top: 28px; padding-bottom: 48px; gap: 26px; }
+  .inscription-bloc { padding: 26px 22px; }
   .pied .conteneur { padding-top: 40px; padding-bottom: 28px; gap: 24px; }
   .pied-colonnes { flex-direction: column; gap: 24px; }
   .pied nav a { display: inline-flex; align-items: center; min-height: 44px; }
-}
-
-/* Entre mobile et ordinateur : calendrier sur 2 colonnes plutôt que 5 colonnes étroites */
-@media (min-width: 761px) and (max-width: 1000px) {
-  .semaine { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

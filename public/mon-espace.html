@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mon espace, Le Café des Clics</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/mon-espace.js"></script>
+</head>
+<body>
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+<!-- En-tête commun : js/auth.js affiche le bon bouton (Se connecter /
+     Se déconnecter), la ligne « connecté(e) » et les liens selon le rôle. -->
+<header class="entete">
+  <div class="conteneur">
+    <a class="logo" href="index.html">
+      <span class="logo-icone">
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5"/></svg>
+      </span>
+      <span class="logo-nom">Le Café des Clics</span>
+    </a>
+    <nav class="menu" aria-label="Menu principal">
+      <ul class="sans-puces">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="ateliers.html">Ateliers</a></li>
+        <li data-role="participant" hidden><a href="mon-espace.html">Mon espace</a></li>
+        <li data-role="benevole" hidden><a href="espace-benevole.html">Espace bénévole</a></li>
+      </ul>
+    </nav>
+    <div class="zone-compte">
+      <a class="bouton-compte" id="bouton-connexion" href="connexion.html">Se connecter</a>
+      <button class="bouton-compte deconnexion" id="bouton-deconnexion" type="button" hidden>Se déconnecter</button>
+    </div>
+    <p class="info-compte" id="info-compte" hidden></p>
+  </div>
+</header>
+
+<main id="contenu" class="conteneur page">
+
+  <div class="page-titre">
+    <h1 id="titre-page">Mon espace</h1>
+    <p>Les ateliers auxquels vous êtes inscrit(e). Pour en ajouter, allez dans <a href="ateliers.html">Nos ateliers</a>.</p>
+  </div>
+
+  <div id="zone-message" class="zone-message" aria-live="polite"></div>
+
+  <section id="liste-seances" class="empile" aria-label="Mes prochains ateliers" aria-busy="true">
+    <p class="chargement">Chargement de vos ateliers…</p>
+  </section>
+
+</main>
+
+<footer class="pied">
+  <div class="conteneur">
+    <div class="pied-colonnes">
+      <div class="pied-presentation">
+        <p>Le Café des Clics</p>
+        <p>Café-atelier associatif à Limoges. On y boit un café, et on apprend le numérique ensemble.</p>
+      </div>
+      <nav aria-label="Pied de page">
+        <ul class="sans-puces">
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="ateliers.html">Ateliers</a></li>
+        </ul>
+      </nav>
+      <div class="pied-contact">
+        <p><strong>Nous trouver</strong></p>
+        <p>[ADRESSE], 87000 Limoges</p>
+        <p>05 55 [À COMPLÉTER]</p>
+        <p>Du mardi au samedi</p>
+      </div>
+    </div>
+    <p class="pied-mentions">© 2026 Le Café des Clics · <a href="#">Mentions légales</a> · <a href="#">Accessibilité</a></p>
+  </div>
+</footer>
+</body>
+</html>
