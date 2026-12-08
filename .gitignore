@@ -1,0 +1,6 @@
+# Fichiers compilés de Python (créés en lançant les tests)
+__pycache__/
+*.pyc
+
+# Secrets : ne jamais publier (dépôt public)
+.env
