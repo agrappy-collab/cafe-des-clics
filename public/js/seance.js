@@ -27,8 +27,26 @@ const CHAMPS = ['titre', 'description', 'categorie', 'niveau', 'date', 'heure', 
 
 // --- Préparation de la page ---------------------------------------------------------
 
+// Liste des heures : de 8 h à 20 h (« 13 », affiché au format 24 h partout)
+function remplirHeures() {
+  for (let h = 8; h <= 20; h += 1) {
+    const valeur = String(h).padStart(2, '0');
+    champ('heure-h').append(new Option(valeur, valeur));
+  }
+}
+
+// Choisit une valeur dans une liste, en l'ajoutant si elle n'y est pas
+// (séance existante à 7 h 10, par exemple : on ne perd pas son heure).
+function choisir(liste, valeur) {
+  if (![...liste.options].some((option) => option.value === valeur)) {
+    liste.append(new Option(valeur, valeur));
+  }
+  liste.value = valeur;
+}
+
 async function preparer() {
   champ('date').min = cleJour(new Date()); // pas de date passée dans le calendrier
+  remplirHeures();
 
   if (parametre === null) { // création : formulaire vide
     formulaire.hidden = false;
@@ -81,7 +99,9 @@ function remplir(seance) {
   cocher('niveau', seance.niveau);
   const { jour, heure } = champsDepuisDate(new Date(seance.debut));
   champ('date').value = jour;
-  champ('heure').value = heure;
+  const [h, m] = heure.split(':');
+  choisir(champ('heure-h'), h);
+  choisir(champ('heure-m'), m);
   // Une séance déjà passée ne bloque pas le calendrier
   if (jour < champ('date').min) champ('date').min = jour;
   champ('duree').value = String(seance.duree_minutes);
@@ -107,7 +127,7 @@ function lireFormulaire() {
   const categorie = formulaire.querySelector('input[name="categorie"]:checked')?.value ?? '';
   const niveau = formulaire.querySelector('input[name="niveau"]:checked')?.value ?? '';
   const jour = champ('date').value;
-  const heure = champ('heure').value;
+  const heure = champ('heure-h').value ? `${champ('heure-h').value}:${champ('heure-m').value}` : '';
   const duree = Number(champ('duree').value);
   const placesTexte = champ('places').value.trim();
   const places = Number(placesTexte);
@@ -142,9 +162,9 @@ function lireFormulaire() {
   if (!DUREES.includes(duree)) erreurs.push('duree'); // impossible avec la liste, sauf bricolage
 
   if (erreurs.length) {
-    const premier = ['categorie', 'niveau'].includes(erreurs[0])
-      ? formulaire.querySelector(`input[name="${erreurs[0]}"]`)
-      : champ(erreurs[0]);
+    let premier = champ(erreurs[0]);
+    if (['categorie', 'niveau'].includes(erreurs[0])) premier = formulaire.querySelector(`input[name="${erreurs[0]}"]`);
+    if (erreurs[0] === 'heure') premier = champ('heure-h');
     premier?.focus();
     return null;
   }

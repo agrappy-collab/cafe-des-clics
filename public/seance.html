@@ -103,11 +103,24 @@
         <input id="date" name="date" type="date" aria-describedby="date-erreur">
         <p class="erreur-champ" id="date-erreur" hidden></p>
       </div>
-      <div class="champ">
-        <label for="heure">Heure</label>
-        <input id="heure" name="heure" type="time" step="300" aria-describedby="heure-erreur">
+      <!-- Deux listes plutôt qu'un champ « time » : celui-ci suit la langue du
+           navigateur (01:00 PM en anglais). Ici, toujours le format 24 h. -->
+      <fieldset class="champ" id="heure" aria-describedby="heure-erreur">
+        <legend>Heure</legend>
+        <div class="heure-minutes">
+          <select id="heure-h" name="heure-h" aria-label="Heures">
+            <option value="">--</option>
+          </select>
+          <span aria-hidden="true">h</span>
+          <select id="heure-m" name="heure-m" aria-label="Minutes">
+            <option value="00">00</option>
+            <option value="15">15</option>
+            <option value="30">30</option>
+            <option value="45">45</option>
+          </select>
+        </div>
         <p class="erreur-champ" id="heure-erreur" hidden></p>
-      </div>
+      </fieldset>
     </div>
 
     <div class="deux-champs">

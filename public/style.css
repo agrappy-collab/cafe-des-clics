@@ -625,6 +625,8 @@ fieldset.champ legend { padding: 0; margin-bottom: 8px; }
 /* Formulaire de séance */
 .deux-champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
 .facultatif { font-weight: 400; color: var(--texte-doux); }
+.heure-minutes { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 700; }
+.champ .heure-minutes select { flex: 1; min-width: 0; }
 
 /* État vide (« Vous n'êtes inscrit à aucun atelier ») */
 .vide {
