@@ -42,6 +42,7 @@ tests/              tests automatiques de la base et du site (voir tests/README.
 - La clé `sb_publishable_...` de `public/js/config.js` est **faite pour être publique**. La clé secrète (`sb_secret_...`) ne doit **jamais** entrer dans ce dépôt.
 - Les textes venant de la base sont affichés avec `textContent`, jamais `innerHTML` (protection contre les failles XSS).
 - Après la connexion, seules quelques pages du site sont acceptées comme destination.
+- En-têtes de sécurité envoyés par Netlify (`netlify.toml`) : politique de sécurité du contenu (CSP) qui n'autorise que nos fichiers, Google Fonts, la bibliothèque Supabase et notre base ; affichage dans le cadre d'un autre site interdit.
 
 ## Accessibilité
 

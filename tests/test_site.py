@@ -125,6 +125,7 @@ def ouvrir_navigateur(visible):
         options.add_argument("--headless=new")
     options.add_argument("--window-size=1280,900")
     options.add_argument("--lang=fr-FR")
+    options.set_capability("goog:loggingPrefs", {"browser": "ALL"})  # lire la console
     # Selenium Manager télécharge tout seul le pilote adapté à la version de
     # Chrome. Un vieux chromedriver trouvé dans le PATH passerait avant lui et
     # refuserait un Chrome plus récent : on l'écarte, pour ce script seulement.
@@ -135,7 +136,19 @@ def ouvrir_navigateur(visible):
     return webdriver.Chrome(options=options)
 
 
+blocages_csp = []
+
+
+def relever_console(navigateur):
+    """Garde les messages de la console où la politique de sécurité (CSP,
+    netlify.toml) a bloqué quelque chose : signe d'une règle trop stricte."""
+    for entree in navigateur.get_log("browser"):
+        if "Content Security Policy" in entree["message"]:
+            blocages_csp.append(entree["message"])
+
+
 def page(navigateur, chemin):
+    relever_console(navigateur)
     navigateur.get(f"{SITE}/{chemin}")
 
 
@@ -418,6 +431,10 @@ def main():
         participante(nav, mdp, id_seance)
         benevole_inscrits_et_suppression(nav, mdp, id_seance)
         telephone(nav)
+        relever_console(nav)
+        print("\n=== 6. Sécurité du navigateur ===")
+        verdict("aucune ressource bloquée par la politique de sécurité (CSP)",
+                not blocages_csp, blocages_csp[0][:150] if blocages_csp else "")
     except (Etape, WebDriverException) as e:
         detail = str(e).splitlines()[0] if str(e) else type(e).__name__
         verdict("parcours interrompu", False, detail)

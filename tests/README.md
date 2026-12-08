@@ -5,7 +5,7 @@ Deux scripts complémentaires, à relancer après chaque modification (tests de 
 | Script | Ce qu'il teste | Comment | Tests |
 |---|---|---|---|
 | `test_base.py` | les règles de la base Supabase : droits des visiteurs, des participants et des bénévoles, places limitées, désinscription | par l'API, comme le site, sans navigateur | 33 |
-| `test_site.py` | le site lui-même, parcours de la recette : pages en ligne, connexion, inscription, « Mon espace », désinscription, espace bénévole, création, modification et suppression d'une séance, menu sur téléphone | dans un vrai navigateur (Chrome piloté par Selenium) | 27 |
+| `test_site.py` | le site lui-même, parcours de la recette : pages en ligne, connexion, inscription, « Mon espace », désinscription, espace bénévole, création, modification et suppression d'une séance, menu sur téléphone, aucune ressource bloquée par la politique de sécurité (CSP, `netlify.toml`) | dans un vrai navigateur (Chrome piloté par Selenium) | 28 (27 en local) |
 
 ## Lancer les tests
 

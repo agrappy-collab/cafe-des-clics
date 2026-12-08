@@ -3,3 +3,27 @@
 # supabase/ (la base) et tests/ restent sur GitHub mais ne sont pas servis.
 [build]
   publish = "public"
+
+# En-têtes de sécurité envoyés avec chaque page.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Politique de sécurité du contenu (CSP) : le navigateur n'exécute et ne
+    # charge que ce qui vient des sources listées. Si quelqu'un réussissait à
+    # glisser du code dans une page (faille XSS), il ne pourrait ni le lancer
+    # ni envoyer les données ailleurs.
+    #   script-src  : nos fichiers + la bibliothèque Supabase (jsDelivr)
+    #   style-src   : notre CSS + celui de Google Fonts ; font-src : les polices
+    #   connect-src : la seule adresse que le code peut appeler, notre base Supabase
+    #   frame-ancestors 'none' : le site ne peut pas être affiché dans le cadre
+    #     d'un autre site (protection contre le « clickjacking »)
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://yokrflggreymbvpxhjxf.supabase.co; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    # Même protection anti-cadre, pour les navigateurs anciens
+    X-Frame-Options = "DENY"
+    # Le navigateur ne devine pas le type d'un fichier (un texte reste un texte)
+    X-Content-Type-Options = "nosniff"
+    # Les autres sites voient seulement « cafe-des-clics.netlify.app », pas
+    # l'adresse complète de la page (qui peut contenir ?id=…)
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    # Le site n'a besoin ni de la caméra, ni du micro, ni de la localisation
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
