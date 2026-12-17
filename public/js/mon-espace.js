@@ -1,4 +1,9 @@
-// Page « Mon espace » (participant) : mes ateliers à venir, désinscription.
+// Page « Mon espace » (mon-espace.html, participant) : mes ateliers à venir,
+// désinscription. Réservée aux comptes connectés ; un bénévole est renvoyé
+// vers l'espace bénévole.
+//
+// Les commentaires des fonctions suivent le format JSDoc (@param, @returns).
+// Le type Atelier est décrit dans seances.js.
 import { supabase } from './supabase.js';
 import { demarrerPage, exigerConnexion } from './auth.js';
 import { creer, accord, afficherMessage, messageErreur } from './outils.js';
@@ -7,8 +12,16 @@ import { afficherParJour, boutonDesinscrire, etatVide, rappelSeance } from './se
 const liste = document.getElementById('liste-seances');
 const zoneMessage = document.getElementById('zone-message');
 
+// Compte connecté (voir lireCompte() dans auth.js), ou null.
 const compte = await demarrerPage();
 
+/**
+ * Charge les séances à venir, garde celles où la personne est inscrite et
+ * les affiche par jour. Affiche un message à la place en cas d'erreur ou
+ * s'il n'y en a aucune.
+ *
+ * @returns {Promise<void>} rien (aucun paramètre)
+ */
 async function charger() {
   // Même fonction que la page Ateliers ; on garde les séances où « déjà inscrit »
   const { data, error } = await supabase.rpc('ateliers_a_venir');
@@ -32,6 +45,14 @@ async function charger() {
   afficherParJour(liste, mesAteliers, (atelier) => [boutonDesinscrire(atelier, apresDesinscription(atelier))]);
 }
 
+/**
+ * Prépare ce qu'il faut faire après une désinscription : recharger la liste
+ * et afficher le résultat. Elle est passée à boutonDesinscrire() (seances.js).
+ *
+ * @param {Atelier} atelier  la séance concernée (pour le rappel dans le message)
+ * @returns {function({error: Object|null}): Promise<void>} la fonction à
+ *   appeler avec la réponse de la base
+ */
 function apresDesinscription(atelier) {
   return async ({ error }) => {
     await charger();
@@ -51,6 +72,8 @@ function apresDesinscription(atelier) {
   };
 }
 
+// Démarrage de la page : visiteur renvoyé à l'accueil, bénévole renvoyé
+// vers son espace, participant accueilli par son prénom.
 if (exigerConnexion(compte)) {
   if (compte.role === 'benevole') {
     // Les bénévoles ne s'inscrivent pas : leur page est l'espace bénévole

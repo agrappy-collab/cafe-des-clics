@@ -1,4 +1,5 @@
-// Menu dépliable sur téléphone (écrans de moins de 760 px).
+// Menu dépliable sur téléphone (écrans de moins de 760 px), chargé par
+// toutes les pages.
 //
 // Script classique (pas un module), chargé dans <head> : la classe « js » est
 // posée avant l'affichage de la page, donc le menu n'apparaît pas une fraction
@@ -11,6 +12,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const menu = document.getElementById('menu-deroulant');
   if (!bouton || !menu) return;
 
+  /**
+   * Ouvre ou ferme le menu, et l'annonce aux lecteurs d'écran (aria-expanded).
+   * @param {boolean} oui  true pour ouvrir, false pour fermer
+   * @returns {void} rien
+   */
   const ouvrir = (oui) => {
     menu.classList.toggle('ouvert', oui);
     bouton.setAttribute('aria-expanded', String(oui));

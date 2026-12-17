@@ -1,4 +1,8 @@
-// Page « Se connecter »
+// Page « Se connecter » (connexion.html) : formulaire identifiant et mot de
+// passe. Après la connexion, la personne revient sur la page d'où elle
+// venait (?suite=…, voir destinationApresConnexion() dans auth.js).
+// Ce fichier n'a pas de fonction nommée : tout se passe au chargement de la
+// page et à l'envoi du formulaire.
 import { supabase } from './supabase.js';
 import {
   demarrerPage, lireCompte, destinationApresConnexion, numeroAtelierDemande,
@@ -23,6 +27,10 @@ document.getElementById('lien-creer-compte').href = `creer-compte.html${window.l
 
 activerBoutonsAfficher();
 
+// Envoi du formulaire : vérifications simples, connexion à Supabase, puis
+// redirection avec un message de bienvenue. En cas de refus, le message
+// reste volontairement vague (« Identifiant ou mot de passe incorrect »)
+// pour ne pas révéler si un identifiant existe.
 formulaire.addEventListener('submit', async (evenement) => {
   evenement.preventDefault();
   effacerMessage(zoneMessage);

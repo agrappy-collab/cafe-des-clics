@@ -1,8 +1,11 @@
-// Page « Créer mon compte »
+// Page « Créer mon compte » (creer-compte.html) : formulaire de création d'un
+// compte participant. Une personne déjà connectée est renvoyée ailleurs.
 //
 // Les vérifications ci-dessous reprennent celles de la base (table profils) :
 // elles servent à donner un message clair tout de suite. Si quelqu'un les
 // contourne, la base refuse quand même le compte.
+//
+// Les commentaires des fonctions suivent le format JSDoc (@param, @returns).
 import { supabase } from './supabase.js';
 import { demarrerPage, destinationApresConnexion } from './auth.js';
 import {
@@ -34,15 +37,34 @@ champIdentifiant.addEventListener('input', () => {
 // (« 06 12 34 56 78 »). « +33 6 12... » collé depuis un répertoire devient « 06 12... ».
 const champTelephone = document.getElementById('telephone');
 
+/**
+ * Garde seulement les chiffres d'un numéro de téléphone, 10 au plus. Un
+ * indicatif « +33 » ou « 0033 » au début devient « 0 ».
+ * Limite connue : « +33 » tapé caractère par caractère perd son « + » au
+ * premier passage ; seul un numéro collé d'un coup est converti.
+ *
+ * @param {string} texte  le numéro tel qu'il est dans le champ
+ * @returns {string} les chiffres seuls, ex. « 0612345678 » (peut faire
+ *   moins de 10 chiffres)
+ */
 function chiffresTelephone(texte) {
   const nettoye = texte.trim().replace(/^(\+|00)33\s*\(?0?\)?/, '0');
   return nettoye.replace(/\D/g, '').slice(0, 10);
 }
 
+/**
+ * Range les chiffres d'un numéro par paires.
+ *
+ * @param {string} chiffres  chiffres seuls, ex. « 0612345678 »
+ * @returns {string} ex. « 06 12 34 56 78 » (une paire incomplète reste à la fin)
+ */
 function formaterTelephone(chiffres) {
   return chiffres.replace(/(\d{2})(?=\d)/g, '$1 ');
 }
 
+// À chaque saisie, le numéro est remis en forme ; le curseur est replacé
+// après le même nombre de chiffres, pour que la personne puisse continuer
+// à taper là où elle était.
 champTelephone.addEventListener('input', () => {
   const avant = champTelephone.value;
   // Position du curseur exprimée en nombre de chiffres, pour la retrouver après
@@ -58,7 +80,15 @@ champTelephone.addEventListener('input', () => {
   champTelephone.setSelectionRange(curseur, curseur);
 });
 
-// Lit et vérifie le formulaire. Renvoie les valeurs, ou null s'il y a une erreur.
+/**
+ * Lit et vérifie le formulaire. Chaque champ incorrect reçoit son message
+ * d'erreur (erreurChamp) et le focus va sur le premier à corriger.
+ *
+ * @returns {{civilite: string, prenom: string, nom: string, telephone: string,
+ *   identifiant: string, motDePasse: string}|null} les valeurs nettoyées
+ *   (espaces en trop retirés, téléphone mis en forme, identifiant
+ *   normalisé), ou null s'il y a au moins une erreur (aucun paramètre)
+ */
 function lireFormulaire() {
   const civilite = formulaire.querySelector('input[name="civilite"]:checked')?.value ?? '';
   const prenom = document.getElementById('prenom').value.trim().replace(/\s+/g, ' ');
@@ -99,6 +129,10 @@ function lireFormulaire() {
   return { civilite, prenom, nom, telephone, identifiant, motDePasse };
 }
 
+// Envoi du formulaire : vérification, création du compte dans Supabase,
+// puis redirection (connectée) vers la page prévue, avec un message
+// d'accueil. Les erreurs connues (identifiant pris, mot de passe trop
+// faible) s'affichent sous le champ concerné, les autres en haut de page.
 formulaire.addEventListener('submit', async (evenement) => {
   evenement.preventDefault();
   effacerMessage(zoneMessage);

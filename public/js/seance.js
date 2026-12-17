@@ -3,6 +3,9 @@
 // Les vérifications reprennent les contraintes de la table ateliers, pour un
 // message clair tout de suite. La base refuse de toute façon ce qui est hors
 // règles, et seuls les bénévoles ont le droit d'écrire (règles RLS).
+// Page réservée aux bénévoles (exigerBenevole).
+//
+// Les commentaires des fonctions suivent le format JSDoc (@param, @returns).
 import { supabase } from './supabase.js';
 import { demarrerPage, exigerBenevole } from './auth.js';
 import {
@@ -14,20 +17,30 @@ import { confirmer } from './dialogue.js';
 const formulaire = document.getElementById('formulaire');
 const zoneMessage = document.getElementById('zone-message');
 const chargement = document.getElementById('chargement');
+// Raccourci : l'élément de la page qui a cet id (string), ou null.
 const champParId = (id) => document.getElementById(id);
 
+// « ?id=12 » dans l'adresse : modification de la séance 12. Absent : création.
+// idSeance vaut null si le paramètre est absent ou mal formé.
 const parametre = new URLSearchParams(window.location.search).get('id');
 const idSeance = /^\d{1,9}$/.test(parametre ?? '') ? Number(parametre) : null;
 
 let original = null; // la séance telle qu'elle est en base (modification)
-let inscrits = 0;
+let inscrits = 0;    // nombre d'inscrits à cette séance (0 en création)
 
+// Durées proposées dans la liste, en minutes (règle de la base : multiple de 30).
 const DUREES = [30, 60, 90, 120, 150, 180];
+// Champs dont on efface le message d'erreur avant chaque nouvelle vérification.
 const CHAMPS = ['titre', 'description', 'categorie', 'niveau', 'date', 'heure', 'places'];
 
 // --- Préparation de la page ---------------------------------------------------------
 
-// Liste des heures : de 8 h à 20 h (« 13 », affiché au format 24 h partout)
+/**
+ * Remplit la liste des heures : de 8 h à 20 h (« 08 » … « 20 », au format
+ * 24 h partout).
+ *
+ * @returns {void} rien (aucun paramètre)
+ */
 function remplirHeures() {
   for (let heureDuJour = 8; heureDuJour <= 20; heureDuJour += 1) {
     const valeur = String(heureDuJour).padStart(2, '0');
@@ -35,8 +48,14 @@ function remplirHeures() {
   }
 }
 
-// Choisit une valeur dans une liste, en l'ajoutant si elle n'y est pas
-// (séance existante à 7 h 10, par exemple : on ne perd pas son heure).
+/**
+ * Choisit une valeur dans une liste déroulante, en l'ajoutant si elle n'y
+ * est pas (séance existante à 7 h 10, par exemple : on ne perd pas son heure).
+ *
+ * @param {HTMLSelectElement} liste  la liste déroulante
+ * @param {string} valeur  la valeur à sélectionner, ex. '14'
+ * @returns {void} rien
+ */
 function choisir(liste, valeur) {
   if (![...liste.options].some((option) => option.value === valeur)) {
     liste.append(new Option(valeur, valeur));
@@ -44,6 +63,15 @@ function choisir(liste, valeur) {
   liste.value = valeur;
 }
 
+/**
+ * Prépare la page. En création, affiche le formulaire vide. En
+ * modification, lit la séance et son nombre d'inscrits dans la base, puis
+ * remplit le formulaire ; si la séance est introuvable (ou l'adresse mal
+ * formée), affiche un message à la place.
+ *
+ * @returns {Promise<void>} rien (aucun paramètre) ; remplit les variables
+ *   original et inscrits
+ */
 async function preparer() {
   champParId('date').min = cleJour(new Date()); // pas de date passée dans le calendrier
   remplirHeures();
@@ -84,6 +112,14 @@ async function preparer() {
   formulaire.hidden = false;
 }
 
+/**
+ * Affiche « Séance introuvable » en haut de la page (le formulaire reste caché).
+ *
+ * @param {Object|null} [erreur=null]  erreur de Supabase, traduite par
+ *   messageErreur() ; sans erreur, le message dit que la séance a
+ *   peut-être été supprimée
+ * @returns {void} rien
+ */
 function afficherIntrouvable(erreur = null) {
   afficherMessage(zoneMessage, {
     type: 'erreur',
@@ -92,6 +128,16 @@ function afficherIntrouvable(erreur = null) {
   });
 }
 
+/**
+ * Remplit le formulaire avec une séance existante (heure de Paris). S'il y
+ * a des inscrits, le nombre de places ne peut pas descendre en dessous, et
+ * une aide l'explique sous le champ.
+ *
+ * @param {Object} seance  la séance lue dans la table ateliers : titre,
+ *   description (string|null), categorie, niveau, debut (texte ISO),
+ *   duree_minutes et places (number)
+ * @returns {void} rien
+ */
 function remplir(seance) {
   champParId('titre').value = seance.titre;
   champParId('description').value = seance.description ?? '';
@@ -114,6 +160,14 @@ function remplir(seance) {
   }
 }
 
+/**
+ * Coche le bouton radio d'un groupe qui a la valeur donnée (rien ne se
+ * passe si aucun ne correspond).
+ *
+ * @param {string} nom  nom du groupe, ex. 'categorie'
+ * @param {string} valeur  valeur à cocher, ex. 'smartphone'
+ * @returns {void} rien
+ */
 function cocher(nom, valeur) {
   const bouton = formulaire.querySelector(`input[name="${nom}"][value="${valeur}"]`);
   if (bouton) bouton.checked = true;
@@ -121,6 +175,16 @@ function cocher(nom, valeur) {
 
 // --- Lecture et vérification du formulaire ----------------------------------------------
 
+/**
+ * Lit et vérifie le formulaire. Chaque champ incorrect reçoit son message
+ * d'erreur et le focus va sur le premier à corriger. Une date passée est
+ * refusée, sauf si c'est la date d'origine d'une séance modifiée.
+ *
+ * @returns {{titre: string, description: string|null, categorie: string,
+ *   niveau: string, debut: string, duree_minutes: number, places: number}|null}
+ *   les valeurs prêtes à enregistrer (debut en texte ISO, UTC), ou null
+ *   s'il y a au moins une erreur (aucun paramètre)
+ */
 function lireFormulaire() {
   const titre = champParId('titre').value.trim().replace(/\s+/g, ' ');
   const description = champParId('description').value.trim();
@@ -181,6 +245,9 @@ function lireFormulaire() {
 
 // --- Enregistrement ---------------------------------------------------------------------
 
+// Envoi du formulaire : vérification, confirmation si une séance avec des
+// inscrits change d'horaire, enregistrement (création ou modification),
+// puis retour à l'espace bénévole sur la séance, avec un message.
 formulaire.addEventListener('submit', async (evenement) => {
   evenement.preventDefault();
   effacerMessage(zoneMessage);
@@ -239,5 +306,6 @@ formulaire.addEventListener('submit', async (evenement) => {
   window.location.replace(`espace-benevole.html#seance-${data[0].id}`);
 });
 
+// Démarrage de la page (seulement pour un bénévole).
 const compte = await demarrerPage();
 if (exigerBenevole(compte)) await preparer();

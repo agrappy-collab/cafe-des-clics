@@ -5,6 +5,23 @@
 // confirme vaut true si la personne a choisi « oui », false sinon (Non, Échap).
 import { creer } from './outils.js';
 
+/**
+ * Ouvre une fenêtre de confirmation et attend la réponse de la personne.
+ * Le bouton « Non » reçoit le focus en premier, par prudence. La fenêtre
+ * est retirée de la page une fois fermée.
+ *
+ * @param {Object} options
+ * @param {string} options.titre  la question, ex. « Supprimer cette séance ? »
+ * @param {{titre: string, texte: string}|null} [options.rappel=null]  encadré
+ *   qui rappelle de quoi il s'agit (ex. titre et date de la séance)
+ * @param {string} [options.texte='']  explication sous la question
+ * @param {string} options.oui  texte du bouton d'accord, ex. « Oui, supprimer la séance »
+ * @param {string} options.non  texte du bouton de refus, ex. « Non, garder la séance »
+ * @param {boolean} [options.danger=false]  true pour une action risquée
+ *   (bouton d'accord en rouge)
+ * @returns {Promise<boolean>} true si la personne a choisi « oui » ; false
+ *   pour « non » ou la touche Échap
+ */
 export function confirmer({ titre, rappel = null, texte = '', oui, non, danger = false }) {
   return new Promise((resolve) => {
     const dialogue = creer('dialog', {
