@@ -80,7 +80,7 @@ function lireFormulaire() {
   verifier('nom', nom.length >= 1 && nom.length <= 50, 'Entrez votre nom.');
   verifier('telephone', /^0\d{9}$/.test(chiffres),
     chiffres.length < 10
-      ? `Il manque des chiffres : un numéro en compte 10 (vous en avez tapé ${chiffres.length}). Exemple : 06 12 34 56 78`
+      ? `Il manque des chiffres : un numéro compte 10 chiffres (vous en avez tapé ${chiffres.length}). Exemple : 06 12 34 56 78`
       : 'Un numéro français commence par 0. Exemple : 06 12 34 56 78');
   verifier('identifiant', FORMAT_IDENTIFIANT.test(identifiant),
     identifiant.length < 3
