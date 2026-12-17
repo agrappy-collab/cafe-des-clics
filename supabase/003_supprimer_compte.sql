@@ -1,0 +1,55 @@
+-- =============================================================================
+-- Le Café des Clics : suppression de son propre compte
+-- =============================================================================
+-- À exécuter UNE fois dans l'éditeur SQL de Supabase, après 001_schema.sql.
+--
+-- Pourquoi cette fonction ?
+--   1. Tests automatiques : tests/test_site.py crée un vrai compte pour tester
+--      la page « Créer mon compte », puis l'efface avec cette fonction. Sans
+--      elle, chaque lancement des tests laisserait un compte de plus en base.
+--   2. RGPD (prévu pour la V2) : une personne doit pouvoir faire effacer ses
+--      données. Cette fonction en est la première brique ; aucun bouton du
+--      site ne l'appelle encore.
+--
+-- Ce qu'elle efface, en cascade (voir les « on delete cascade » de 001) :
+--   le compte (auth.users) → son profil (profils) → ses inscriptions.
+--
+-- Garde-fous :
+--   - on ne peut effacer QUE son propre compte (auth.uid()), jamais celui
+--     d'un autre : la fonction ne prend aucun paramètre ;
+--   - un visiteur non connecté ne peut pas l'appeler (droits en bas du fichier) ;
+--   - un compte bénévole ne peut pas s'effacer lui-même : un bénévole qui
+--     s'en va est retiré par un responsable depuis le tableau de bord, pour
+--     ne pas laisser le café sans bénévole par erreur.
+-- =============================================================================
+
+create function public.supprimer_mon_compte()
+returns void
+language plpgsql
+-- « security definer » : la fonction s'exécute avec les droits de son
+-- propriétaire, seul autorisé à écrire dans auth.users (le schéma de Supabase).
+security definer
+-- « search_path = '' » : chaque objet est écrit avec son schéma (auth.users,
+-- public.profils), pour qu'on ne puisse pas glisser une fausse table du même nom.
+set search_path = ''
+as $$
+begin
+  -- 1. Il faut être connecté : auth.uid() est vide pour un visiteur.
+  if auth.uid() is null then
+    raise exception 'CONNEXION_REQUISE';
+  end if;
+
+  -- 2. Un bénévole ne s'efface pas lui-même (voir les garde-fous ci-dessus).
+  if public.est_benevole() then
+    raise exception 'COMPTE_BENEVOLE';
+  end if;
+
+  -- 3. Effacement du compte ; le profil et les inscriptions suivent en cascade.
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+
+-- Droits : par défaut, Supabase laisse tout le monde appeler une fonction.
+-- On retire ce droit à tous, puis on le rend aux seuls comptes connectés.
+revoke execute on function public.supprimer_mon_compte() from public, anon, authenticated;
+grant execute on function public.supprimer_mon_compte() to authenticated;

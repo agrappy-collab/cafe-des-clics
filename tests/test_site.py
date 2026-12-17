@@ -19,22 +19,29 @@ Le script crée sa propre séance (« Séance du test navigateur », compte de
 Marie), y inscrit Jeanne, puis la supprime. Même s'il s'arrête en cours de
 route, la séance est effacée à la fin (par l'API), ainsi que les restes
 d'une exécution précédente.
+
+Le parcours « Création de compte » crée aussi un vrai compte participant
+(identifiant « test.auto.<date et heure> »), puis l'efface avec la fonction
+SQL supprimer_mon_compte() (supabase/003_supprimer_compte.sql, à exécuter
+une fois dans Supabase). Là encore, l'effacement est refait à la fin si le
+script s'est arrêté en route.
 """
 
 import os
+import secrets
 import sys
 import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from selenium import webdriver
 from selenium.common.exceptions import TimeoutException, WebDriverException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
-from outils_test import appel, connexion, lire_env
+from outils_test import PREFIXE_MAIL, appel, connexion, lire_env
 
 # --- Réglages -------------------------------------------------------------------
 
@@ -48,6 +55,11 @@ COMPTES = {
     "marie.martin": "CDC_BENEVOLE_MARIE_MARTIN",
     "jeanne.dupont": "CDC_PARTICIPANT_JEANNE_DUPONT",
 }
+
+# Compte créé par le parcours « Création de compte ». Il est rempli au moment
+# de la création, pour que le nettoyage final sache quoi effacer si le script
+# s'arrête avant d'avoir supprimé le compte lui-même.
+compte_de_test = {}
 
 PAGES = ["", "ateliers.html", "connexion.html", "creer-compte.html",
          "mon-espace.html", "espace-benevole.html", "seance.html", "style.css", "js/config.js"]
@@ -79,6 +91,34 @@ def nettoyer_par_api(mot_de_passe_marie):
     marie = connexion("marie.martin", mot_de_passe_marie)
     for titre in (TITRE, TITRE_MODIFIE):
         appel("DELETE", "/rest/v1/ateliers?titre=eq." + urllib.parse.quote(titre), jeton=marie)
+
+
+def jeton_de(identifiant, mot_de_passe):
+    """Se connecte par l'API et renvoie le jeton, ou None si c'est refusé.
+
+    Variante de connexion() (outils_test.py) qui, elle, arrête tout le script
+    en cas de refus. Ici, un refus est parfois le résultat attendu : après la
+    suppression du compte de test, la connexion DOIT échouer."""
+    statut, corps = appel("POST", "/auth/v1/token?grant_type=password",
+                          {"email": PREFIXE_MAIL + identifiant + "@gmail.com",
+                           "password": mot_de_passe})
+    return corps["access_token"] if statut == 200 else None
+
+
+def supprimer_compte_de_test():
+    """Efface le compte créé par le test, s'il existe encore.
+
+    On se connecte avec ce compte, puis on appelle la fonction SQL
+    supprimer_mon_compte() : un compte ne peut effacer que lui-même.
+    Renvoie le code HTTP de l'appel (204 = effacé), ou None si le compte
+    n'existait pas (ou plus)."""
+    if not compte_de_test:
+        return None
+    jeton = jeton_de(compte_de_test["identifiant"], compte_de_test["mot_de_passe"])
+    if not jeton:
+        return None
+    statut, _ = appel("POST", "/rest/v1/rpc/supprimer_mon_compte", {}, jeton=jeton)
+    return statut
 
 
 # --- Outils du navigateur ---------------------------------------------------------
@@ -371,6 +411,159 @@ def telephone(nav):
     nav.set_window_size(1280, 900)
 
 
+def message_sous_le_champ(nav, id_champ):
+    """Texte du message d'erreur affiché sous un champ (vide s'il est caché).
+
+    Chaque champ du formulaire a sa zone d'erreur « <id>-erreur » (voir
+    creer-compte.html), remplie par erreurChamp() dans outils.js."""
+    zone = nav.find_element(By.ID, f"{id_champ}-erreur")
+    return zone.text if zone.is_displayed() else ""
+
+
+def coller(nav, element, texte):
+    """Simule un copier-coller : tout le texte arrive d'un coup dans le champ.
+
+    send_keys() tape caractère par caractère. Pour le téléphone, ce n'est pas
+    pareil : la page reformate le champ à chaque caractère, donc « +33 » tapé
+    à la main ne passe pas par le même chemin que « +33 6 12… » collé depuis
+    un répertoire. On remplit donc le champ par JavaScript, puis on prévient
+    la page avec l'événement « input », comme le fait un vrai collage."""
+    nav.execute_script(
+        "arguments[0].value = arguments[1];"
+        "arguments[0].dispatchEvent(new Event('input', { bubbles: true }));",
+        element, texte)
+
+
+def remplir_formulaire_compte(nav, identifiant, mot_de_passe):
+    """Remplit tout le formulaire « Créer mon compte » avec des valeurs valides,
+    sauf l'identifiant et le mot de passe, choisis par l'appelant."""
+    cliquer_js(nav, nav.find_element(By.CSS_SELECTOR, "input[name=civilite][value=madame]"))
+    for id_champ, valeur in (("prenom", "Test"), ("nom", "Automatique"),
+                             ("telephone", "0600000000"),
+                             ("identifiant", identifiant), ("mot-de-passe", mot_de_passe)):
+        champ = nav.find_element(By.ID, id_champ)
+        champ.clear()
+        champ.send_keys(valeur)
+
+
+def creation_de_compte(nav):
+    print("\n=== 6. Création de compte ===")
+
+    # --- a) Formulaire envoyé vide : un message sous chaque champ ------------------
+    # Ces contrôles sont faits par la page (creer-compte.js) AVANT tout appel à
+    # la base : la personne sait tout de suite quoi corriger.
+    page(nav, "creer-compte.html")
+    bouton_creer = attendre(nav, lambda n: n.find_element(By.CSS_SELECTOR, "#formulaire button[type=submit]"),
+                            "le formulaire de création de compte")
+    bouton_creer.click()
+    attendus = {
+        "civilite": "Choisissez Madame ou Monsieur.",
+        "prenom": "Entrez votre prénom.",
+        "nom": "Entrez votre nom.",
+        "telephone": "Il manque des chiffres",
+        "identifiant": "au moins 3 caractères",
+        "mot-de-passe": "au moins 8 caractères",
+    }
+    attendre(nav, lambda n: message_sous_le_champ(n, "civilite"), "les messages d'erreur")
+    manquants = [c for c, texte in attendus.items() if texte not in message_sous_le_champ(nav, c)]
+    verdict("formulaire vide : un message clair sous chacun des 6 champs", not manquants,
+            "sans le bon message : " + ", ".join(manquants) if manquants else "")
+
+    # --- b) Le téléphone est mis en forme pendant la saisie ------------------------
+    telephone = nav.find_element(By.ID, "telephone")
+    coller(nav, telephone, "+33 6 12 34 56 78")
+    verdict("« +33 6 12 34 56 78 » collé devient « 06 12 34 56 78 »",
+            telephone.get_attribute("value") == "06 12 34 56 78", telephone.get_attribute("value"))
+
+    # Un chiffre en trop est ignoré : le champ ne garde que les 10 premiers.
+    telephone.clear()
+    telephone.send_keys("061234567899")
+    verdict("au-delà de 10 chiffres, la saisie est coupée",
+            telephone.get_attribute("value") == "06 12 34 56 78", telephone.get_attribute("value"))
+
+    # --- c) Aperçu de l'identifiant ------------------------------------------------
+    # La personne peut taper son nom comme elle veut : la page lui montre
+    # l'identifiant qui sera vraiment enregistré (minuscules, sans accent).
+    identifiant = nav.find_element(By.ID, "identifiant")
+    identifiant.send_keys("Hélène Dupont")
+    attendre_texte(nav, "Votre identifiant sera : helene.dupont")
+    verdict("l'aperçu montre l'identifiant enregistré (« helene.dupont »)", True)
+
+    # --- d) Mot de passe trop court, puis identifiant déjà pris --------------------
+    remplir_formulaire_compte(nav, "jeanne.dupont", "court")
+    bouton_creer.click()
+    attendre(nav, lambda n: message_sous_le_champ(n, "mot-de-passe"), "le message sur le mot de passe")
+    verdict("un mot de passe de moins de 8 caractères est refusé",
+            "au moins 8 caractères" in message_sous_le_champ(nav, "mot-de-passe"))
+
+    # Cette fois, le formulaire est valide : la demande part vers la base, qui
+    # refuse car « jeanne.dupont » existe déjà. Aucun compte n'est créé.
+    champ_mdp = nav.find_element(By.ID, "mot-de-passe")
+    champ_mdp.clear()
+    champ_mdp.send_keys("un-mot-de-passe-assez-long")
+    bouton_creer.click()
+    attendre(nav, lambda n: message_sous_le_champ(n, "identifiant"), "la réponse de la base")
+    verdict("un identifiant déjà pris est refusé avec un message clair",
+            "déjà pris" in message_sous_le_champ(nav, "identifiant")
+            and nom_page(nav.current_url) == "creer-compte.html",
+            message_sous_le_champ(nav, "identifiant")[:60])
+
+    # --- e) Création réussie d'un vrai compte ---------------------------------------
+    # Garde-fou : sans la fonction supprimer_mon_compte() dans la base, le
+    # compte créé ne pourrait plus être effacé par le test. On vérifie donc
+    # d'abord qu'elle existe (un 404 = fonction introuvable), sinon on s'arrête.
+    statut_fonction, _ = appel("POST", "/rest/v1/rpc/supprimer_mon_compte", {})
+    if statut_fonction == 404:
+        verdict("création réelle d'un compte", False,
+                "fonction supprimer_mon_compte() absente : exécuter supabase/003_supprimer_compte.sql")
+        return
+
+    # Identifiant unique à chaque lancement (date et heure), mot de passe tiré
+    # au hasard : il ne sert que pendant ce test et n'est écrit nulle part.
+    compte_de_test["identifiant"] = "test.auto." + datetime.now().strftime("%m%d%H%M%S")
+    compte_de_test["mot_de_passe"] = secrets.token_urlsafe(16)
+    page(nav, "creer-compte.html")
+    bouton_creer = attendre(nav, lambda n: n.find_element(By.CSS_SELECTOR, "#formulaire button[type=submit]"),
+                            "le formulaire de création de compte")
+    remplir_formulaire_compte(nav, compte_de_test["identifiant"], compte_de_test["mot_de_passe"])
+    bouton_creer.click()
+
+    # Après la création, la personne est connectée et envoyée vers les ateliers.
+    attendre_url(nav, "ateliers.html")
+    attendre_texte(nav, "Bienvenue Test ! Votre compte est créé.")
+    verdict("le compte est créé : bienvenue, connectée, page Ateliers",
+            nav.find_element(By.ID, "bouton-deconnexion").is_displayed(), compte_de_test["identifiant"])
+
+    # Vérification côté base : le profil existe, avec le rôle « participant »
+    # (jamais bénévole, quoi qu'envoie la page) et le téléphone mis en forme.
+    # Les règles RLS ne laissent un compte lire que son propre profil.
+    jeton = jeton_de(compte_de_test["identifiant"], compte_de_test["mot_de_passe"])
+    _, profils = appel("GET", "/rest/v1/profils?select=identifiant,role,telephone", jeton=jeton)
+    profil = profils[0] if isinstance(profils, list) and profils else {}
+    verdict("en base : profil participant, téléphone « 06 00 00 00 00 »",
+            profil.get("role") == "participant" and profil.get("telephone") == "06 00 00 00 00",
+            str(profil))
+
+    se_deconnecter(nav, "déconnectée")
+
+    # --- f) Suppression du compte de test ---------------------------------------------
+    # Un visiteur (sans jeton) ne doit pas pouvoir appeler la fonction : la base
+    # répond « permission refusée » (401 ou 403). Un 404 voudrait dire que la
+    # fonction n'est pas installée (003_supprimer_compte.sql pas exécuté) : ce
+    # n'est pas une réussite, le test échoue donc aussi dans ce cas.
+    statut_visiteur, _ = appel("POST", "/rest/v1/rpc/supprimer_mon_compte", {})
+    verdict("un visiteur ne peut pas appeler supprimer_mon_compte()",
+            statut_visiteur in (401, 403), f"code {statut_visiteur}")
+
+    # Le compte de test s'efface lui-même ; ensuite, il ne peut plus se connecter.
+    statut = supprimer_compte_de_test()
+    supprime = jeton_de(compte_de_test["identifiant"], compte_de_test["mot_de_passe"]) is None
+    verdict("le compte de test est supprimé (la connexion est ensuite refusée)",
+            statut == 204 and supprime, f"code {statut}")
+    if supprime:
+        compte_de_test.clear()  # plus rien à nettoyer à la fin
+
+
 # --- Programme principal ------------------------------------------------------------
 
 def main():
@@ -405,8 +598,9 @@ def main():
         participante(nav, mdp, id_seance)
         benevole_inscrits_et_suppression(nav, mdp, id_seance)
         telephone(nav)
+        creation_de_compte(nav)
         relever_console(nav)
-        print("\n=== 6. Sécurité du navigateur ===")
+        print("\n=== 7. Sécurité du navigateur ===")
         verdict("aucune ressource bloquée par la politique de sécurité (CSP)",
                 not blocages_csp, blocages_csp[0][:150] if blocages_csp else "")
     except (Etape, WebDriverException) as e:
@@ -421,6 +615,10 @@ def main():
         if nav:
             nav.quit()
         nettoyer_par_api(mdp["marie.martin"])
+        # Si le parcours « Création de compte » s'est arrêté avant d'effacer
+        # son compte, on le fait ici, pour ne rien laisser dans la base.
+        if supprimer_compte_de_test() == 204:
+            print(f"        Compte de test effacé au nettoyage : {compte_de_test['identifiant']}")
 
     print(f"\nBILAN : {sum(resultats)} tests réussis sur {len(resultats)}")
     sys.exit(0 if all(resultats) else 1)
