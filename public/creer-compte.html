@@ -86,9 +86,12 @@
     </div>
 
     <div class="champ">
+      <!-- maxlength large exprès : un numéro collé (« +33 (0)6 12 34 56 78 »)
+           doit arriver entier, sinon le navigateur le coupe avant la mise en
+           forme. creer-compte.js ne garde ensuite que 10 chiffres. -->
       <label for="telephone">Téléphone</label>
       <p class="aide" id="telephone-aide">Pour vous prévenir si un atelier est annulé. Par exemple : 06 12 34 56 78</p>
-      <input id="telephone" name="telephone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14"
+      <input id="telephone" name="telephone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="30"
              aria-describedby="telephone-aide telephone-erreur">
       <p class="erreur-champ" id="telephone-erreur" hidden></p>
     </div>

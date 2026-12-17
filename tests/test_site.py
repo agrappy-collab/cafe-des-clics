@@ -681,15 +681,18 @@ def coller(navigateur, element, texte):
     send_keys() tape caractère par caractère. Pour le téléphone, ce n'est pas
     pareil : la page reformate le champ à chaque caractère, donc « +33 » tapé
     à la main ne passe pas par le même chemin que « +33 6 12… » collé depuis
-    un répertoire. On remplit donc le champ par JavaScript, puis on prévient
-    la page avec l'événement « input », comme le fait un vrai collage.
+    un répertoire. On insère donc tout le texte d'un coup avec
+    execCommand('insertText'), qui passe par l'édition du navigateur comme un
+    vrai collage : maxlength est respecté et l'événement « input » est émis.
+    (Affecter .value en JavaScript contournerait maxlength et cacherait un
+    numéro coupé par le navigateur.)
 
     Entrées : navigateur (webdriver.Chrome) ; element (WebElement), le champ ;
         texte (str), le texte « collé » (il remplace le contenu du champ).
     Renvoie : rien."""
     navigateur.execute_script(
-        "arguments[0].value = arguments[1];"
-        "arguments[0].dispatchEvent(new Event('input', { bubbles: true }));",
+        "arguments[0].focus(); arguments[0].select();"
+        "document.execCommand('insertText', false, arguments[1]);",
         element, texte)
 
 
@@ -755,9 +758,15 @@ def creation_de_compte(navigateur):
     # (« champ_telephone » et non « telephone » : ce nom est déjà celui du
     # parcours telephone(navigateur) plus haut dans ce fichier.)
     champ_telephone = navigateur.find_element(By.ID, "telephone")
-    coller(navigateur, champ_telephone, "+33 6 12 34 56 78")
-    verdict("« +33 6 12 34 56 78 » collé devient « 06 12 34 56 78 »",
-            champ_telephone.get_attribute("value") == "06 12 34 56 78", champ_telephone.get_attribute("value"))
+    numeros_colles = ("+33 6 12 34 56 78", "+33 (0)6 12 34 56 78", "0033 6 12 34 56 78")
+    mal_convertis = []
+    for numero in numeros_colles:
+        coller(navigateur, champ_telephone, numero)
+        valeur = champ_telephone.get_attribute("value")
+        if valeur != "06 12 34 56 78":
+            mal_convertis.append(f"{numero} → {valeur}")
+    verdict("« +33 6… », « +33 (0)6… » et « 0033 6… » collés deviennent « 06 12 34 56 78 »",
+            not mal_convertis, " ; ".join(mal_convertis))
 
     # Les chiffres en trop (ici 12 tapés) sont ignorés : le champ ne garde
     # que les 10 premiers.
