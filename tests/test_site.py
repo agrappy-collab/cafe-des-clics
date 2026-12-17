@@ -93,16 +93,29 @@ def nettoyer_par_api(mot_de_passe_marie):
         appel("DELETE", "/rest/v1/ateliers?titre=eq." + urllib.parse.quote(titre), jeton=marie)
 
 
+# Code renvoyé par Supabase quand l'identifiant ou le mot de passe est faux
+# (réponse « invalid_credentials »). Pour le compte de test, dont on connaît le
+# mot de passe, ce code veut dire : le compte n'existe pas (ou plus).
+CONNEXION_REFUSEE = 400
+
+
 def jeton_de(identifiant, mot_de_passe):
-    """Se connecte par l'API et renvoie le jeton, ou None si c'est refusé.
+    """Se connecte par l'API avec un compte.
 
     Variante de connexion() (outils_test.py) qui, elle, arrête tout le script
     en cas de refus. Ici, un refus est parfois le résultat attendu : après la
-    suppression du compte de test, la connexion DOIT échouer."""
+    suppression du compte de test, la connexion DOIT échouer.
+
+    Entrées : identifiant (str), par exemple « jeanne.dupont » ;
+              mot_de_passe (str).
+    Renvoie : un tuple (jeton, statut). jeton (str) est le jeton de connexion,
+    ou None si la connexion n'a pas abouti ; statut (int) est le code HTTP de
+    la réponse. Il permet de distinguer un vrai refus (CONNEXION_REFUSEE) d'un
+    incident passager de Supabase (429 = trop de demandes, 5xx = panne)."""
     statut, corps = appel("POST", "/auth/v1/token?grant_type=password",
                           {"email": PREFIXE_MAIL + identifiant + "@gmail.com",
                            "password": mot_de_passe})
-    return corps["access_token"] if statut == 200 else None
+    return (corps["access_token"] if statut == 200 else None), statut
 
 
 def supprimer_compte_de_test():
@@ -110,13 +123,21 @@ def supprimer_compte_de_test():
 
     On se connecte avec ce compte, puis on appelle la fonction SQL
     supprimer_mon_compte() : un compte ne peut effacer que lui-même.
-    Renvoie le code HTTP de l'appel (204 = effacé), ou None si le compte
-    n'existait pas (ou plus)."""
+
+    Entrée : aucun paramètre. La fonction lit la variable globale
+    compte_de_test (dict : « identifiant » et « mot_de_passe », en str).
+    Renvoie : None si le compte n'existe pas (ou plus), c'est-à-dire si
+    compte_de_test est vide ou si la connexion est refusée (CONNEXION_REFUSEE).
+    Sinon, un code HTTP (int) : 204 = compte effacé ; tout autre code est un
+    échec, y compris celui d'une connexion qui n'a pas abouti pour une autre
+    raison (429, 5xx), car le compte est alors peut-être encore en base."""
     if not compte_de_test:
         return None
-    jeton = jeton_de(compte_de_test["identifiant"], compte_de_test["mot_de_passe"])
-    if not jeton:
+    jeton, statut_connexion = jeton_de(compte_de_test["identifiant"], compte_de_test["mot_de_passe"])
+    if statut_connexion == CONNEXION_REFUSEE:
         return None
+    if not jeton:
+        return statut_connexion
     statut, _ = appel("POST", "/rest/v1/rpc/supprimer_mon_compte", {}, jeton=jeton)
     return statut
 
@@ -142,7 +163,8 @@ def nettoyer_compte_de_test():
         print(f"        Compte de test effacé au nettoyage : {identifiant}")
         compte_de_test.clear()
     elif statut is None:
-        # La connexion avec ce compte est refusée : il n'existe pas. Le cas
+        # Supabase refuse la connexion (CONNEXION_REFUSEE) alors que le mot de
+        # passe est le bon : le compte n'existe pas. Le cas
         # habituel est une création qui a échoué avant d'aboutir (compte_de_test
         # est rempli juste AVANT l'envoi du formulaire). Rien n'est resté en
         # base, ce n'est donc pas un échec du nettoyage.
@@ -592,7 +614,7 @@ def creation_de_compte(navigateur):
     # Vérification côté base : le profil existe, avec le rôle « participant »
     # (jamais bénévole, quoi qu'envoie la page) et le téléphone mis en forme.
     # Les règles RLS ne laissent un compte lire que son propre profil.
-    jeton = jeton_de(compte_de_test["identifiant"], compte_de_test["mot_de_passe"])
+    jeton, _ = jeton_de(compte_de_test["identifiant"], compte_de_test["mot_de_passe"])
     _, profils = appel("GET", "/rest/v1/profils?select=identifiant,role,telephone", jeton=jeton)
     profil = profils[0] if isinstance(profils, list) and profils else {}
     verdict("en base : profil participant, téléphone « 06 00 00 00 00 »",
@@ -611,10 +633,14 @@ def creation_de_compte(navigateur):
             statut_visiteur in (401, 403), f"code {statut_visiteur}")
 
     # Le compte de test s'efface lui-même ; ensuite, il ne peut plus se connecter.
+    # On exige un vrai refus (CONNEXION_REFUSEE) : une panne passagère de
+    # Supabase empêcherait aussi la connexion, sans prouver que le compte est
+    # effacé. Dans ce cas, le compte reste à nettoyer à la fin du script.
     statut = supprimer_compte_de_test()
-    supprime = jeton_de(compte_de_test["identifiant"], compte_de_test["mot_de_passe"]) is None
+    _, statut_connexion = jeton_de(compte_de_test["identifiant"], compte_de_test["mot_de_passe"])
+    supprime = statut_connexion == CONNEXION_REFUSEE
     verdict("le compte de test est supprimé (la connexion est ensuite refusée)",
-            statut == 204 and supprime, f"code {statut}")
+            statut == 204 and supprime, f"code {statut}, puis connexion {statut_connexion}")
     if supprime:
         compte_de_test.clear()  # plus rien à nettoyer à la fin
 
