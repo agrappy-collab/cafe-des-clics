@@ -1,0 +1,3 @@
+# Bibliothèques tierces : fichiers gardés octet pour octet (pas de conversion
+# des fins de ligne), pour que leur empreinte SHA-256 reste vérifiable.
+public/js/vendor/** -text

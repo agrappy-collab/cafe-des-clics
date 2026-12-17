@@ -42,7 +42,10 @@ tests/              tests automatiques de la base et du site (voir tests/README.
 - La clé `sb_publishable_...` de `public/js/config.js` est **faite pour être publique**. La clé secrète (`sb_secret_...`) ne doit **jamais** entrer dans ce dépôt.
 - Les textes venant de la base sont affichés avec `textContent`, jamais `innerHTML` (protection contre les failles XSS).
 - Après la connexion, seules quelques pages du site sont acceptées comme destination.
-- En-têtes de sécurité envoyés par Netlify (`netlify.toml`) : politique de sécurité du contenu (CSP) qui n'autorise que nos fichiers, Google Fonts, la bibliothèque Supabase et notre base ; affichage dans le cadre d'un autre site interdit.
+- En-têtes de sécurité envoyés par Netlify (`netlify.toml`) : politique de sécurité du contenu (CSP) qui n'autorise que nos fichiers (bibliothèque Supabase comprise), Google Fonts et notre base ; affichage dans le cadre d'un autre site interdit.
+- **Bibliothèque Supabase hébergée sur le site**, pas sur un CDN : `public/js/vendor/supabase-js-2.120.0.js` (supabase-js 2.120.0 et ses dépendances réunies par esbuild, recette dans `public/js/supabase.js`). Empreinte SHA-256 attendue :
+  `FB24A394EC4BD0F0146236E91AE695B074831D6EC2221AD28BD76F6E9CB8F2BD`
+  Vérification (PowerShell) : `(Get-FileHash public/js/vendor/supabase-js-2.120.0.js).Hash`. Une empreinte différente signale une retouche du fichier : le reconstruire avec la recette. `.gitattributes` empêche Git de modifier ses fins de ligne. À chaque mise à jour de version, noter la nouvelle empreinte ici.
 
 ## Accessibilité
 

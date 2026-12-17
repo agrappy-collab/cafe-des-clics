@@ -8,7 +8,8 @@
 //   echo "export { createClient } from '@supabase/supabase-js';" > entree.js
 //   npx esbuild entree.js --bundle --format=esm --minify --target=es2020 \
 //     --legal-comments=eof --outfile=supabase-js-X.Y.Z.js
-// puis copier le fichier dans public/js/vendor/ et changer l'import ci-dessous.
+// puis copier le fichier dans public/js/vendor/, changer l'import ci-dessous
+// et noter la nouvelle empreinte SHA-256 dans le README (section Sécurité).
 import { createClient } from './vendor/supabase-js-2.120.0.js';
 import { SUPABASE_URL, SUPABASE_CLE_PUBLIQUE } from './config.js';
 
