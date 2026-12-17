@@ -3,7 +3,7 @@
 //
 // Les commentaires des fonctions suivent le format JSDoc (@param, @returns).
 import { supabase } from './supabase.js';
-import { creer, icone, accord } from './outils.js';
+import { creer, icone, accord, afficherMessage, messageErreur } from './outils.js';
 import { cleJour, titreJour, horaire, moment, duree } from './format.js';
 import { confirmer } from './dialogue.js';
 
@@ -25,13 +25,13 @@ import { confirmer } from './dialogue.js';
  */
 
 // Noms affichés des catégories et des niveaux (les clés sont celles de la base).
-export const CATEGORIES = {
+const CATEGORIES = {
   groupe: 'Atelier en groupe',
   demarches: 'Démarches',
   smartphone: 'Smartphone',
 };
 
-export const NIVEAUX = {
+const NIVEAUX = {
   debutant: 'Débutant',
   intermediaire: 'Un peu à l’aise',
   tous: 'Tous niveaux',
@@ -101,7 +101,7 @@ export function idTitre(atelier) {
  * @param {boolean} [options.pourBenevole=false]  affichage bénévole des places
  * @returns {HTMLElement} la carte (balise article, id « seance-<id> »)
  */
-export function carteSeance(atelier, actions = [], { pourBenevole = false } = {}) {
+function carteSeance(atelier, actions = [], { pourBenevole = false } = {}) {
   const debut = new Date(atelier.debut);
   const plein = placesRestantes(atelier) === 0;
   return creer('article', {
@@ -195,6 +195,56 @@ export function boutonDesinscrire(atelier, apres) {
     apres({ error });
   });
   return bouton;
+}
+
+/**
+ * Prépare ce qu'il faut faire après une désinscription : recharger la liste
+ * de la page, puis afficher le résultat en haut. La fonction renvoyée est à
+ * passer à boutonDesinscrire(). Sert à la page Ateliers et à « Mon espace ».
+ *
+ * @param {Atelier} atelier  la séance concernée (pour le rappel dans le message)
+ * @param {Object} page  ce que la page fournit :
+ * @param {function(): Promise<void>} page.recharger  recharge la liste
+ * @param {HTMLElement} page.zoneMessage  zone du message en haut de la page
+ * @param {Object|null} page.compte  compte connecté (lireCompte(), auth.js),
+ *   pour l'accord selon la civilité
+ * @returns {function({error: Object|null}): Promise<void>} la fonction à
+ *   appeler avec la réponse de la base
+ */
+export function apresDesinscription(atelier, { recharger, zoneMessage, compte }) {
+  return async ({ error }) => {
+    await recharger();
+    if (error) {
+      afficherMessage(zoneMessage, {
+        type: 'erreur',
+        titre: 'La désinscription n’a pas pu se faire.',
+        texte: messageErreur(error),
+      });
+      return;
+    }
+    afficherMessage(zoneMessage, {
+      type: 'succes',
+      titre: `C’est fait, vous êtes ${accord(compte, 'désinscrit', 'désinscrite')}.`,
+      texte: `${rappelSeance(atelier)}. Votre place est libérée pour quelqu’un d’autre.`,
+    });
+  };
+}
+
+/**
+ * Amène la personne sur la séance indiquée dans l'adresse
+ * (ex. ateliers.html#seance-12) : défilement jusqu'à la carte et focus.
+ * Sert au retour de la connexion (page Ateliers) et au retour du
+ * formulaire de séance (espace bénévole). Ne fait rien si l'adresse n'a
+ * pas de « #seance-<numéro> » ou si la séance n'est plus affichée.
+ *
+ * @returns {void} rien (aucun paramètre)
+ */
+export function allerALaSeanceDeLAdresse() {
+  if (!/^#seance-\d+$/.test(window.location.hash)) return;
+  const carte = document.getElementById(window.location.hash.slice(1));
+  if (!carte) return;
+  carte.scrollIntoView({ block: 'center' });
+  carte.focus({ preventScroll: true });
 }
 
 /**

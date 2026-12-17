@@ -13,7 +13,7 @@ import {
  * Lit le compte connecté sur cet appareil et son profil dans la base.
  *
  * @returns {Promise<Object|null>} le compte
- *   { id, identifiant, civilite, prenom, nom, role } (tout en string ;
+ *   { id, civilite, prenom, nom, role } (tout en string ;
  *   role vaut 'participant' ou 'benevole'), ou null si personne n'est
  *   connecté. Attention : renvoie aussi null si la lecture du profil échoue
  *   (réseau coupé, par exemple), comme si personne n'était connecté.
@@ -23,7 +23,7 @@ export async function lireCompte() {
   if (!session) return null;
   const { data: profil, error } = await supabase
     .from('profils')
-    .select('identifiant, civilite, prenom, nom, role')
+    .select('civilite, prenom, nom, role')
     .eq('id', session.user.id)
     .maybeSingle();
   if (error || !profil) return null;
@@ -98,7 +98,7 @@ function preparerEntete(compte) {
  *   accorder le message selon la civilité
  * @returns {Promise<void>} rien ; la page change aussitôt
  */
-export async function seDeconnecter(compte) {
+async function seDeconnecter(compte) {
   // scope « local » : déconnecte cet appareil seulement
   await supabase.auth.signOut({ scope: 'local' });
   preparerMessage({

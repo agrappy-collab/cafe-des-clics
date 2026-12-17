@@ -126,7 +126,7 @@
     <div class="deux-champs">
       <div class="champ">
         <label for="duree">Durée</label>
-        <select id="duree" name="duree">
+        <select id="duree" name="duree" aria-describedby="duree-erreur">
           <option value="30">30 min</option>
           <option value="60">1 h</option>
           <option value="90" selected>1 h 30</option>
@@ -134,6 +134,7 @@
           <option value="150">2 h 30</option>
           <option value="180">3 h</option>
         </select>
+        <p class="erreur-champ" id="duree-erreur" hidden></p>
       </div>
       <div class="champ">
         <label for="places">Nombre de places</label>

@@ -35,7 +35,7 @@ let inscrits = 0;    // nombre d'inscrits à cette séance (0 en création)
 // Durées proposées dans la liste, en minutes (règle de la base : multiple de 30).
 const DUREES = [30, 60, 90, 120, 150, 180];
 // Champs dont on efface le message d'erreur avant chaque nouvelle vérification.
-const CHAMPS = ['titre', 'description', 'categorie', 'niveau', 'date', 'heure', 'places'];
+const CHAMPS = ['titre', 'description', 'categorie', 'niveau', 'date', 'heure', 'duree', 'places'];
 
 // --- Préparation de la page ---------------------------------------------------------
 
@@ -158,9 +158,8 @@ function remplir(seance) {
   champParId('places').value = String(seance.places);
 
   if (inscrits > 0) {
-    const minimum = Math.max(1, inscrits);
-    champParId('places').min = String(minimum);
-    champParId('places-aide').textContent = `De ${minimum} à 30 : ${inscrits} personne${inscrits > 1 ? 's sont déjà inscrites' : ' est déjà inscrite'}.`;
+    champParId('places').min = String(inscrits);
+    champParId('places-aide').textContent = `De ${inscrits} à 30 : ${inscrits} personne${inscrits > 1 ? 's sont déjà inscrites' : ' est déjà inscrite'}.`;
   }
 }
 
@@ -234,7 +233,8 @@ function lireFormulaire() {
       ? `Choisissez un nombre de ${minimumPlaces} à 30 : ${inscrits} personnes sont déjà inscrites.`
       : 'Choisissez un nombre de places de 1 à 30.');
 
-  if (!DUREES.includes(duree)) erreurs.push('duree'); // impossible avec la liste, sauf bricolage
+  // Impossible avec la liste, sauf si la page a été modifiée dans le navigateur
+  verifier('duree', DUREES.includes(duree), 'Choisissez une durée dans la liste.');
 
   if (erreurs.length) {
     let premier = champParId(erreurs[0]);

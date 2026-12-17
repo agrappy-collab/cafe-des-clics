@@ -8,7 +8,8 @@ import { supabase } from './supabase.js';
 import { demarrerPage } from './auth.js';
 import { creer, accord, afficherMessage, messageErreur, patienter } from './outils.js';
 import {
-  afficherParJour, placesRestantes, etatInscrit, boutonDesinscrire, etatVide, rappelSeance, idTitre,
+  afficherParJour, placesRestantes, etatInscrit, boutonDesinscrire, apresDesinscription,
+  allerALaSeanceDeLAdresse, etatVide, rappelSeance, idTitre,
 } from './seances.js';
 
 const liste = document.getElementById('liste-seances');
@@ -60,7 +61,8 @@ function actionsPour(atelier) {
   if (compte?.role === 'benevole') return [];
 
   if (atelier.deja_inscrit) {
-    return [etatInscrit(compte), boutonDesinscrire(atelier, apresDesinscription(atelier))];
+    return [etatInscrit(compte),
+      boutonDesinscrire(atelier, apresDesinscription(atelier, { recharger: charger, zoneMessage, compte }))];
   }
 
   if (placesRestantes(atelier) === 0) {
@@ -118,50 +120,8 @@ async function inscrire(atelier, bouton) {
   });
 }
 
-/**
- * Prépare ce qu'il faut faire après une désinscription : recharger la liste
- * et afficher le résultat. Elle est passée à boutonDesinscrire() (seances.js).
- *
- * @param {Atelier} atelier  la séance concernée (pour le rappel dans le message)
- * @returns {function({error: Object|null}): Promise<void>} la fonction à
- *   appeler avec la réponse de la base
- */
-function apresDesinscription(atelier) {
-  return async ({ error }) => {
-    await charger();
-    if (error) {
-      afficherMessage(zoneMessage, {
-        type: 'erreur',
-        titre: 'La désinscription n’a pas pu se faire.',
-        texte: messageErreur(error),
-      });
-      return;
-    }
-    afficherMessage(zoneMessage, {
-      type: 'succes',
-      titre: `C’est fait, vous êtes ${accord(compte, 'désinscrit', 'désinscrite')}.`,
-      texte: `${rappelSeance(atelier)}. Votre place est libérée pour quelqu’un d’autre.`,
-    });
-  };
-}
-
-/**
- * Arrivée depuis la connexion (ateliers.html#seance-12) : amène la personne
- * directement sur la séance qu'elle avait choisie (défilement et focus).
- * Ne fait rien si l'adresse n'a pas de « #seance-<numéro> » ou si la séance
- * n'est plus affichée.
- *
- * @returns {void} rien (aucun paramètre)
- */
-function allerALaSeanceDemandee() {
-  if (!/^#seance-\d+$/.test(window.location.hash)) return;
-  const carte = document.getElementById(window.location.hash.slice(1));
-  if (!carte) return;
-  carte.scrollIntoView({ block: 'center' });
-  carte.focus({ preventScroll: true });
-}
-
-// Démarrage de la page.
+// Démarrage de la page. Au retour de la connexion (ateliers.html#seance-12),
+// la personne arrive directement sur la séance qu'elle avait choisie.
 compte = await demarrerPage();
 await charger();
-allerALaSeanceDemandee();
+allerALaSeanceDeLAdresse();

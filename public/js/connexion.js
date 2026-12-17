@@ -76,10 +76,13 @@ formulaire.addEventListener('submit', async (evenement) => {
     return;
   }
 
+  // compte peut valoir null si la lecture du profil échoue (réseau coupé
+  // juste après la connexion) : le message reste correct, sans prénom.
   const compte = await lireCompte();
+  const bonjour = compte?.prenom ? `Bonjour ${compte.prenom}` : 'Bonjour';
   preparerMessage({
     type: 'succes',
-    titre: `Bonjour ${compte?.prenom ?? ''}, vous êtes ${accord(compte, 'connecté', 'connectée')}.`,
+    titre: `${bonjour}, vous êtes ${accord(compte, 'connecté', 'connectée')}.`,
     texte: numeroAtelierDemande()
       ? 'Appuyez sur « M’inscrire » sous l’atelier choisi pour réserver votre place.'
       : '',

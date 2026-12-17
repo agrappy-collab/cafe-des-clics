@@ -8,7 +8,9 @@
 import { supabase } from './supabase.js';
 import { demarrerPage, exigerBenevole } from './auth.js';
 import { creer, afficherMessage, messageErreur } from './outils.js';
-import { afficherParJour, etatVide, idTitre, rappelSeance } from './seances.js';
+import {
+  afficherParJour, allerALaSeanceDeLAdresse, etatVide, idTitre, rappelSeance,
+} from './seances.js';
 import { moment } from './format.js';
 import { confirmer } from './dialogue.js';
 
@@ -163,24 +165,11 @@ async function supprimerSeance(atelier, bouton) {
   });
 }
 
-/**
- * Retour depuis seance.html (espace-benevole.html#seance-12) : amène le
- * bénévole sur la séance qu'il vient de créer ou de modifier (défilement et
- * focus). Ne fait rien sans « #seance-<numéro> » dans l'adresse.
- *
- * @returns {void} rien (aucun paramètre)
- */
-function allerALaSeance() {
-  if (!/^#seance-\d+$/.test(window.location.hash)) return;
-  const carte = document.getElementById(window.location.hash.slice(1));
-  if (!carte) return;
-  carte.scrollIntoView({ block: 'center' });
-  carte.focus({ preventScroll: true });
-}
-
-// Démarrage de la page (seulement pour un bénévole).
+// Démarrage de la page (seulement pour un bénévole). Au retour de seance.html
+// (espace-benevole.html#seance-12), le bénévole arrive sur la séance qu'il
+// vient de créer ou de modifier.
 if (exigerBenevole(compte)) {
   document.getElementById('bonjour').textContent = `Bonjour ${compte.prenom}. Voici les séances à venir.`;
   await charger();
-  allerALaSeance();
+  allerALaSeanceDeLAdresse();
 }

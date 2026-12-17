@@ -21,7 +21,7 @@ const formatCle = new Intl.DateTimeFormat('en-CA', { timeZone: FUSEAU, year: 'nu
  * @param {Date} date  l'instant à afficher
  * @returns {string} ex. « mardi 12 janvier » (et « vendredi 1er janvier »)
  */
-export function jour(date) {
+function jour(date) {
   return formatJour.format(date).replace(/ 1 /, ' 1er ');
 }
 
@@ -32,7 +32,7 @@ export function jour(date) {
  * @param {Date} date  l'instant à afficher
  * @returns {string} ex. « 14 h » ou « 14 h 30 »
  */
-export function heure(date) {
+function heure(date) {
   const parties = Object.fromEntries(formatHeure.formatToParts(date).map((partie) => [partie.type, partie.value]));
   const heures = Number(parties.hour);
   return parties.minute === '00' ? `${heures} h` : `${heures} h ${parties.minute}`;

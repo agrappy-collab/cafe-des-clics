@@ -6,8 +6,8 @@
 // Le type Atelier est décrit dans seances.js.
 import { supabase } from './supabase.js';
 import { demarrerPage, exigerConnexion } from './auth.js';
-import { creer, accord, afficherMessage, messageErreur } from './outils.js';
-import { afficherParJour, boutonDesinscrire, etatVide, rappelSeance } from './seances.js';
+import { creer, accord, messageErreur } from './outils.js';
+import { afficherParJour, boutonDesinscrire, apresDesinscription, etatVide } from './seances.js';
 
 const liste = document.getElementById('liste-seances');
 const zoneMessage = document.getElementById('zone-message');
@@ -42,34 +42,9 @@ async function charger() {
     ));
     return;
   }
-  afficherParJour(liste, mesAteliers, (atelier) => [boutonDesinscrire(atelier, apresDesinscription(atelier))]);
-}
-
-/**
- * Prépare ce qu'il faut faire après une désinscription : recharger la liste
- * et afficher le résultat. Elle est passée à boutonDesinscrire() (seances.js).
- *
- * @param {Atelier} atelier  la séance concernée (pour le rappel dans le message)
- * @returns {function({error: Object|null}): Promise<void>} la fonction à
- *   appeler avec la réponse de la base
- */
-function apresDesinscription(atelier) {
-  return async ({ error }) => {
-    await charger();
-    if (error) {
-      afficherMessage(zoneMessage, {
-        type: 'erreur',
-        titre: 'La désinscription n’a pas pu se faire.',
-        texte: messageErreur(error),
-      });
-      return;
-    }
-    afficherMessage(zoneMessage, {
-      type: 'succes',
-      titre: `C’est fait, vous êtes ${accord(compte, 'désinscrit', 'désinscrite')}.`,
-      texte: `${rappelSeance(atelier)}. Votre place est libérée pour quelqu’un d’autre.`,
-    });
-  };
+  afficherParJour(liste, mesAteliers, (atelier) => [
+    boutonDesinscrire(atelier, apresDesinscription(atelier, { recharger: charger, zoneMessage, compte })),
+  ]);
 }
 
 // Démarrage de la page : visiteur renvoyé à l'accueil, bénévole renvoyé

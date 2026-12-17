@@ -14,12 +14,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /**
    * Ouvre ou ferme le menu, et l'annonce aux lecteurs d'écran (aria-expanded).
-   * @param {boolean} oui  true pour ouvrir, false pour fermer
+   * @param {boolean} ouvert  true pour ouvrir, false pour fermer
    * @returns {void} rien
    */
-  const ouvrir = (oui) => {
-    menu.classList.toggle('ouvert', oui);
-    bouton.setAttribute('aria-expanded', String(oui));
+  const ouvrir = (ouvert) => {
+    menu.classList.toggle('ouvert', ouvert);
+    bouton.setAttribute('aria-expanded', String(ouvert));
   };
 
   bouton.addEventListener('click', () => ouvrir(!menu.classList.contains('ouvert')));
