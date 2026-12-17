@@ -121,6 +121,25 @@ def supprimer_compte_de_test():
     return statut
 
 
+def nettoyer_compte_de_test():
+    """Nettoyage final : efface le compte de test s'il est resté en base.
+
+    En temps normal, le parcours « Création de compte » l'a déjà effacé et
+    compte_de_test est vide : il n'y a rien à faire. Sinon (script arrêté en
+    route), on tente l'effacement. S'il échoue, on ne se tait pas : le test
+    est compté en échec et l'identifiant à effacer à la main est affiché."""
+    if not compte_de_test:
+        return
+    identifiant = compte_de_test["identifiant"]
+    statut = supprimer_compte_de_test()
+    if statut == 204:
+        print(f"        Compte de test effacé au nettoyage : {identifiant}")
+        compte_de_test.clear()
+    else:
+        verdict("nettoyage du compte de test", False,
+                f"« {identifiant} » est peut-être resté en base (code {statut}) : "
+                "l'effacer dans Supabase, Authentication > Users")
+
 # --- Outils du navigateur ---------------------------------------------------------
 
 class Etape(Exception):
@@ -470,24 +489,30 @@ def creation_de_compte(nav):
             "sans le bon message : " + ", ".join(manquants) if manquants else "")
 
     # --- b) Le téléphone est mis en forme pendant la saisie ------------------------
-    telephone = nav.find_element(By.ID, "telephone")
-    coller(nav, telephone, "+33 6 12 34 56 78")
+    # (« champ_telephone » et non « telephone » : ce nom est déjà celui du
+    # parcours telephone(nav) plus haut dans ce fichier.)
+    champ_telephone = nav.find_element(By.ID, "telephone")
+    coller(nav, champ_telephone, "+33 6 12 34 56 78")
     verdict("« +33 6 12 34 56 78 » collé devient « 06 12 34 56 78 »",
-            telephone.get_attribute("value") == "06 12 34 56 78", telephone.get_attribute("value"))
+            champ_telephone.get_attribute("value") == "06 12 34 56 78", champ_telephone.get_attribute("value"))
 
-    # Un chiffre en trop est ignoré : le champ ne garde que les 10 premiers.
-    telephone.clear()
-    telephone.send_keys("061234567899")
+    # Les chiffres en trop (ici 12 tapés) sont ignorés : le champ ne garde
+    # que les 10 premiers.
+    champ_telephone.clear()
+    champ_telephone.send_keys("061234567899")
     verdict("au-delà de 10 chiffres, la saisie est coupée",
-            telephone.get_attribute("value") == "06 12 34 56 78", telephone.get_attribute("value"))
+            champ_telephone.get_attribute("value") == "06 12 34 56 78", champ_telephone.get_attribute("value"))
 
     # --- c) Aperçu de l'identifiant ------------------------------------------------
     # La personne peut taper son nom comme elle veut : la page lui montre
     # l'identifiant qui sera vraiment enregistré (minuscules, sans accent).
     identifiant = nav.find_element(By.ID, "identifiant")
     identifiant.send_keys("Hélène Dupont")
-    attendre_texte(nav, "Votre identifiant sera : helene.dupont")
-    verdict("l'aperçu montre l'identifiant enregistré (« helene.dupont »)", True)
+    # On attend que l'aperçu soit rempli, puis on compare son texte exact.
+    apercu = attendre(nav, lambda n: n.find_element(By.ID, "identifiant-apercu").text,
+                      "l'aperçu de l'identifiant")
+    verdict("l'aperçu montre l'identifiant enregistré (« helene.dupont »)",
+            apercu == "Votre identifiant sera : helene.dupont", apercu)
 
     # --- d) Mot de passe trop court, puis identifiant déjà pris --------------------
     remplir_formulaire_compte(nav, "jeanne.dupont", "court")
@@ -614,11 +639,11 @@ def main():
     finally:
         if nav:
             nav.quit()
+        # Le compte de test passe EN PREMIER : le nettoyage des séances
+        # (nettoyer_par_api) arrête tout le script si Marie ne peut pas se
+        # connecter, et le compte ne serait alors jamais effacé.
+        nettoyer_compte_de_test()
         nettoyer_par_api(mdp["marie.martin"])
-        # Si le parcours « Création de compte » s'est arrêté avant d'effacer
-        # son compte, on le fait ici, pour ne rien laisser dans la base.
-        if supprimer_compte_de_test() == 204:
-            print(f"        Compte de test effacé au nettoyage : {compte_de_test['identifiant']}")
 
     print(f"\nBILAN : {sum(resultats)} tests réussis sur {len(resultats)}")
     sys.exit(0 if all(resultats) else 1)

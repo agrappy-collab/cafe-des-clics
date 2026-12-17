@@ -8,8 +8,9 @@
 --      la page « Créer mon compte », puis l'efface avec cette fonction. Sans
 --      elle, chaque lancement des tests laisserait un compte de plus en base.
 --   2. RGPD (prévu pour la V2) : une personne doit pouvoir faire effacer ses
---      données. Cette fonction en est la première brique ; aucun bouton du
---      site ne l'appelle encore.
+--      données. Cette fonction en est la première brique, pour les
+--      participants ; aucun bouton du site ne l'appelle encore. Le cas des
+--      bénévoles (refusés ici, voir plus bas) reste à traiter dans la V2.
 --
 -- Ce qu'elle efface, en cascade (voir les « on delete cascade » de 001) :
 --   le compte (auth.users) → son profil (profils) → ses inscriptions.
@@ -18,9 +19,10 @@
 --   - on ne peut effacer QUE son propre compte (auth.uid()), jamais celui
 --     d'un autre : la fonction ne prend aucun paramètre ;
 --   - un visiteur non connecté ne peut pas l'appeler (droits en bas du fichier) ;
---   - un compte bénévole ne peut pas s'effacer lui-même : un bénévole qui
---     s'en va est retiré par un responsable depuis le tableau de bord, pour
---     ne pas laisser le café sans bénévole par erreur.
+--   - un compte bénévole ne peut pas s'effacer lui-même, pour ne pas laisser
+--     le café sans bénévole par erreur. Aujourd'hui, un bénévole qui s'en va
+--     est retiré à la main dans le tableau de bord de Supabase
+--     (Authentication > Users) : le site n'a pas de fonction pour cela.
 -- =============================================================================
 
 create function public.supprimer_mon_compte()
