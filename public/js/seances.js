@@ -1,10 +1,29 @@
 // Affichage des séances (cartes groupées par jour) et désinscription.
-// Partagé par la page Ateliers et par « Mon espace ».
+// Partagé par la page Ateliers, par « Mon espace » et par l'espace bénévole.
+//
+// Les commentaires des fonctions suivent le format JSDoc (@param, @returns).
 import { supabase } from './supabase.js';
 import { creer, icone, accord } from './outils.js';
 import { cleJour, titreJour, horaire, moment, duree } from './format.js';
 import { confirmer } from './dialogue.js';
 
+/**
+ * Une séance, telle que la renvoie la fonction SQL ateliers_a_venir()
+ * (supabase/001_schema.sql).
+ * @typedef {Object} Atelier
+ * @property {number} id  numéro de la séance
+ * @property {string} titre
+ * @property {string|null} description
+ * @property {string} categorie  clé de CATEGORIES, ex. 'smartphone'
+ * @property {string} niveau  clé de NIVEAUX, ex. 'debutant'
+ * @property {string} debut  date et heure de début, en texte ISO (UTC)
+ * @property {number} duree_minutes
+ * @property {number} places  nombre total de places
+ * @property {number} inscrits  nombre de personnes inscrites
+ * @property {boolean} [deja_inscrit]  true si le compte connecté y est inscrit
+ */
+
+// Noms affichés des catégories et des niveaux (les clés sont celles de la base).
 export const CATEGORIES = {
   groupe: 'Atelier en groupe',
   demarches: 'Démarches',
@@ -17,10 +36,25 @@ export const NIVEAUX = {
   tous: 'Tous niveaux',
 };
 
+/**
+ * Compte les places encore libres d'une séance.
+ *
+ * @param {Atelier} atelier  la séance
+ * @returns {number} le nombre de places libres (jamais négatif)
+ */
 export function placesRestantes(atelier) {
   return Math.max(atelier.places - atelier.inscrits, 0);
 }
 
+/**
+ * Écrit la ligne des places d'une carte de séance.
+ *
+ * @param {Atelier} atelier  la séance
+ * @param {boolean} pourBenevole  true pour la version bénévole (nombre
+ *   d'inscrits), false pour la version participant (places restantes)
+ * @returns {string} ex. « 1 inscrit sur 2 places » (bénévole) ou
+ *   « Il reste 3 places sur 8 » (participant)
+ */
 function textePlaces(atelier, pourBenevole) {
   const restantes = placesRestantes(atelier);
   if (pourBenevole) {
@@ -32,16 +66,39 @@ function textePlaces(atelier, pourBenevole) {
   return `Il reste ${restantes} place${restantes > 1 ? 's' : ''} sur ${atelier.places}`;
 }
 
-// « Premiers pas sur l’ordinateur », mardi 12 janvier à 14 h
+/**
+ * Écrit le rappel d'une séance pour les messages.
+ *
+ * @param {Atelier} atelier  la séance
+ * @returns {string} ex. « « Premiers pas sur l’ordinateur », mardi 12 janvier à 14 h »
+ */
 export function rappelSeance(atelier) {
   return `« ${atelier.titre} », ${moment(new Date(atelier.debut))}`;
 }
 
+/**
+ * Donne l'id HTML du titre d'une carte de séance. Les boutons de la carte
+ * s'y réfèrent (aria-describedby) pour que les lecteurs d'écran disent de
+ * quelle séance il s'agit.
+ *
+ * @param {Atelier} atelier  la séance
+ * @returns {string} ex. « seance-12-titre »
+ */
 export function idTitre(atelier) {
   return `seance-${atelier.id}-titre`;
 }
 
-// Une carte de séance. « actions » : boutons ou états à placer en bas.
+/**
+ * Fabrique la carte d'une séance : catégorie, titre, horaire, niveau,
+ * description et places.
+ *
+ * @param {Atelier} atelier  la séance
+ * @param {Array<Node|null>} [actions=[]]  boutons ou états à placer en bas
+ *   de la carte
+ * @param {Object} [options]
+ * @param {boolean} [options.pourBenevole=false]  affichage bénévole des places
+ * @returns {HTMLElement} la carte (balise article, id « seance-<id> »)
+ */
 export function carteSeance(atelier, actions = [], { pourBenevole = false } = {}) {
   const debut = new Date(atelier.debut);
   const plein = placesRestantes(atelier) === 0;
@@ -60,8 +117,17 @@ export function carteSeance(atelier, actions = [], { pourBenevole = false } = {}
   ...actions);
 }
 
-// Remplit « conteneur » avec les séances groupées par jour (titre h2 par jour).
-// fabriquerActions(atelier) renvoie la liste des boutons de chaque carte.
+/**
+ * Remplit un conteneur avec les séances groupées par jour (un titre h2 par
+ * jour). Le contenu précédent du conteneur est remplacé.
+ *
+ * @param {HTMLElement} conteneur  la zone de la page à remplir
+ * @param {Atelier[]} ateliers  les séances, déjà triées par date de début
+ * @param {function(Atelier): Array<Node|null>} fabriquerActions  donne la
+ *   liste des boutons de chaque carte
+ * @param {Object} [options={}]  transmises à carteSeance(), ex. { pourBenevole: true }
+ * @returns {void} rien
+ */
 export function afficherParJour(conteneur, ateliers, fabriquerActions, options = {}) {
   const jours = new Map();
   for (const atelier of ateliers) {
@@ -80,15 +146,29 @@ export function afficherParJour(conteneur, ateliers, fabriquerActions, options =
   conteneur.replaceChildren(...sections);
 }
 
-// Pastille « Vous êtes inscrite »
+/**
+ * Fabrique la pastille « Vous êtes inscrit(e) » d'une carte de séance.
+ *
+ * @param {Object} compte  compte connecté (lireCompte(), auth.js), pour
+ *   l'accord selon la civilité
+ * @returns {HTMLElement} la pastille (balise p)
+ */
 export function etatInscrit(compte) {
   return creer('p', { classe: 'etat-inscrit' },
     icone('succes'),
     accord(compte, 'Vous êtes inscrit', 'Vous êtes inscrite'));
 }
 
-// Bouton « Me désinscrire » : demande confirmation, appelle la base, puis
-// apres({ error }) pour que la page affiche le résultat.
+/**
+ * Fabrique le bouton « Me désinscrire ». Au clic, il demande confirmation,
+ * appelle la fonction SQL desinscrire(), puis appelle apres() pour que la
+ * page affiche le résultat. Si la personne répond « Non », rien ne se passe.
+ *
+ * @param {Atelier} atelier  la séance concernée
+ * @param {function({error: Object|null}): void} apres  appelée après la
+ *   réponse de la base ; error vaut null si la désinscription a réussi
+ * @returns {HTMLButtonElement} le bouton, prêt à placer dans la carte
+ */
 export function boutonDesinscrire(atelier, apres) {
   const bouton = creer('button', {
     type: 'button',
@@ -113,7 +193,14 @@ export function boutonDesinscrire(atelier, apres) {
   return bouton;
 }
 
-// Bloc « rien à afficher », avec un lien éventuel
+/**
+ * Fabrique le bloc affiché quand il n'y a rien à montrer (ex. aucune séance).
+ *
+ * @param {string} titre  phrase principale
+ * @param {string} texte  précision ; vide pour ne rien ajouter
+ * @param {{href: string, texte: string}|null} [lien=null]  bouton-lien facultatif
+ * @returns {HTMLElement} le bloc (balise div)
+ */
 export function etatVide(titre, texte, lien = null) {
   return creer('div', { classe: 'vide' },
     creer('p', { classe: 'vide-titre', texte: titre }),
