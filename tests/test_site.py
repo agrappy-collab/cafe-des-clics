@@ -172,8 +172,10 @@ def nettoyer_compte_de_test():
     Entrée : aucun paramètre. La fonction lit la variable globale
     compte_de_test (dict : « identifiant » et « mot_de_passe », en str).
     Renvoie : rien.
-    Effets de bord : vide compte_de_test après un effacement réussi (204) ;
-    en cas d'échec, ajoute un verdict en échec au bilan (liste resultats)."""
+    Effets de bord : vide compte_de_test après un effacement réussi (204)
+    ou si le compte est introuvable (connexion refusée : rien à effacer) ;
+    dans les autres cas, garde compte_de_test et ajoute un verdict en échec
+    au bilan (liste resultats)."""
     if not compte_de_test:
         return
     identifiant = compte_de_test["identifiant"]
@@ -275,11 +277,15 @@ def attendre(navigateur, condition, quoi):
         navigateur (webdriver.Chrome) : le navigateur piloté.
         condition (fonction) : reçoit le navigateur et renvoie une valeur
             « vraie » quand c'est prêt (ex. l'élément cherché). Elle est
-            réessayée tant qu'elle renvoie une valeur fausse.
+            réessayée tant qu'elle renvoie une valeur fausse OU qu'elle lève
+            NoSuchElementException (élément pas encore dans la page) :
+            c'est ce qui permet d'y écrire find_element sans précaution.
         quoi (str) : ce qu'on attend, pour le message d'erreur.
     Renvoie : la première valeur « vraie » renvoyée par condition (souvent
         un élément de la page).
-    Erreurs : lève Etape si le délai est dépassé."""
+    Erreurs : lève Etape si le délai est dépassé. Toute autre exception de
+        condition (ex. StaleElementReferenceException, si la page a
+        redessiné l'élément) ressort telle quelle, sans réessai."""
     try:
         return WebDriverWait(navigateur, ATTENTE).until(lambda n: condition(n))
     except TimeoutException:
@@ -440,6 +446,11 @@ def se_deconnecter(navigateur, accord):
 
 
 # --- Les parcours -------------------------------------------------------------------
+# Valable pour tous les parcours : chaque contrôle ajoute son verdict au bilan
+# (verdict()). Un parcours s'arrête sur Etape (délai dépassé) ou, quand il
+# cherche directement un élément absent (find_element sans attendre), sur
+# NoSuchElementException de Selenium. main() attrape les deux (c'est une
+# WebDriverException).
 
 def visiteur(navigateur, mots_de_passe):
     """Parcours 1 : ce que voit et ne peut pas faire une personne sans compte
@@ -853,7 +864,16 @@ def main():
     Renvoie : rien. Termine le script par sys.exit(0) si tous les tests
     réussissent, sys.exit(1) sinon (utile pour un lancement automatique).
     Le bloc « finally » ferme le navigateur et efface ce que le test a créé
-    (compte de test, puis séances), même si un parcours s'est arrêté en route."""
+    (compte de test, puis séances), même si un parcours s'est arrêté en route.
+
+    Arrêts anticipés (sys.exit avec un message, sans bilan) : pas de .env,
+    variable absente du .env, ou Marie qui ne peut pas se connecter
+    (nettoyer_par_api, au début comme dans le « finally »).
+    Effets de bord : remplace la globale SITE si une adresse est donnée ;
+    remplit les globales resultats et blocages_csp.
+    Erreurs : Etape et WebDriverException sont attrapées (un verdict en
+    échec et une capture d'écran). Toute autre exception (ex. coupure de
+    réseau, URLError) traverse main() après le nettoyage, sans bilan."""
     global SITE
     arguments = [a for a in sys.argv[1:] if not a.startswith("--")]
     if arguments:

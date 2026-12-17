@@ -66,8 +66,11 @@ def appel(methode, chemin, corps=None, jeton=None, retour=False):
         réponse est vide, ou le texte brut (str) d'une erreur qui n'est pas
         du JSON.
     Erreurs : une erreur HTTP (4xx, 5xx) ne lève PAS d'exception, elle est
-        renvoyée avec son code. Une coupure de réseau, elle, lève
-        urllib.error.URLError."""
+        renvoyée avec son code. Les problèmes de réseau, eux, lèvent une
+        exception : urllib.error.URLError (serveur injoignable), ou
+        TimeoutError / ConnectionError (coupure pendant la lecture). Une
+        réponse réussie (2xx) qui ne serait pas du JSON lèverait ValueError
+        (Supabase répond toujours en JSON)."""
     entetes = {"apikey": CLE_PUBLIQUE, "Content-Type": "application/json"}
     if jeton:
         entetes["Authorization"] = "Bearer " + jeton
