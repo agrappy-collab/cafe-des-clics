@@ -1,8 +1,8 @@
 // Fenêtre de confirmation (élément <dialog> natif du navigateur : il gère
 // le focus, la touche Échap et le fond assombri).
 //
-// const ok = await confirmer({ titre, rappel: { titre, texte }, texte, oui, non, danger });
-// ok vaut true si la personne a choisi « oui », false sinon (Non, Échap).
+// const confirme = await confirmer({ titre, rappel: { titre, texte }, texte, oui, non, danger });
+// confirme vaut true si la personne a choisi « oui », false sinon (Non, Échap).
 import { creer } from './outils.js';
 
 export function confirmer({ titre, rappel = null, texte = '', oui, non, danger = false }) {

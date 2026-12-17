@@ -33,9 +33,9 @@ export function jour(date) {
  * @returns {string} ex. « 14 h » ou « 14 h 30 »
  */
 export function heure(date) {
-  const parties = Object.fromEntries(formatHeure.formatToParts(date).map((p) => [p.type, p.value]));
-  const h = Number(parties.hour);
-  return parties.minute === '00' ? `${h} h` : `${h} h ${parties.minute}`;
+  const parties = Object.fromEntries(formatHeure.formatToParts(date).map((partie) => [partie.type, partie.value]));
+  const heures = Number(parties.hour);
+  return parties.minute === '00' ? `${heures} h` : `${heures} h ${parties.minute}`;
 }
 
 /**
@@ -45,10 +45,10 @@ export function heure(date) {
  * @returns {string} 90 → « 1 h 30 », 60 → « 1 h », 30 → « 30 min »
  */
 export function duree(minutes) {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h === 0) return `${m} min`;
-  return m ? `${h} h ${m}` : `${h} h`;
+  const heures = Math.floor(minutes / 60);
+  const minutesEnPlus = minutes % 60;
+  if (heures === 0) return `${minutesEnPlus} min`;
+  return minutesEnPlus ? `${heures} h ${minutesEnPlus}` : `${heures} h`;
 }
 
 /**
@@ -97,12 +97,15 @@ const formatComplet = new Intl.DateTimeFormat('en-CA', {
  * à Paris.
  *
  * @param {Date} date  l'instant à découper
- * @returns {{an: number, mois: number, jour: number, heure: number, minute: number}}
+ * @returns {{annee: number, mois: number, jour: number, heure: number, minute: number}}
  *   les parties en nombres ; mois va de 1 (janvier) à 12
  */
 function partiesParis(date) {
-  const p = Object.fromEntries(formatComplet.formatToParts(date).map((x) => [x.type, x.value]));
-  return { an: +p.year, mois: +p.month, jour: +p.day, heure: +p.hour, minute: +p.minute };
+  const parties = Object.fromEntries(formatComplet.formatToParts(date).map((partie) => [partie.type, partie.value]));
+  return {
+    annee: +parties.year, mois: +parties.month, jour: +parties.day,
+    heure: +parties.hour, minute: +parties.minute,
+  };
 }
 
 /**
@@ -114,8 +117,8 @@ function partiesParis(date) {
  *   7 200 000 en été)
  */
 function decalageParis(date) {
-  const p = partiesParis(date);
-  const commeSiUTC = Date.UTC(p.an, p.mois - 1, p.jour, p.heure, p.minute);
+  const parties = partiesParis(date);
+  const commeSiUTC = Date.UTC(parties.annee, parties.mois - 1, parties.jour, parties.heure, parties.minute);
   return commeSiUTC - Math.floor(date.getTime() / 60000) * 60000;
 }
 
@@ -133,9 +136,10 @@ function decalageParis(date) {
  *   avant : seance.js contrôle le format, et ses heures viennent d'une liste.
  */
 export function dateDepuisChamps(jourTexte, heureTexte) {
-  const [an, mois, jourDuMois] = jourTexte.split('-').map(Number);
-  const [h, m] = heureTexte.split(':').map(Number);
-  const naif = Date.UTC(an, mois - 1, jourDuMois, h, m);
+  const [annee, mois, jourDuMois] = jourTexte.split('-').map(Number);
+  const [heures, minutes] = heureTexte.split(':').map(Number);
+  // « naïf » : l'heure saisie traitée comme si c'était l'heure UTC.
+  const naif = Date.UTC(annee, mois - 1, jourDuMois, heures, minutes);
   // Deux passes : la seconde corrige le cas où le changement d'heure tombe
   // entre l'estimation et le résultat.
   let instant = naif - decalageParis(new Date(naif));
@@ -151,11 +155,12 @@ export function dateDepuisChamps(jourTexte, heureTexte) {
  * @returns {{jour: string, heure: string}} ex. { jour: '2027-01-12', heure: '14:00' }
  */
 export function champsDepuisDate(date) {
-  const p = partiesParis(date);
-  const deux = (n) => String(n).padStart(2, '0');
+  const parties = partiesParis(date);
+  // 7 → « 07 » : les champs du formulaire attendent toujours deux chiffres.
+  const deuxChiffres = (nombre) => String(nombre).padStart(2, '0');
   return {
-    jour: `${p.an}-${deux(p.mois)}-${deux(p.jour)}`,
-    heure: `${deux(p.heure)}:${deux(p.minute)}`,
+    jour: `${parties.annee}-${deuxChiffres(parties.mois)}-${deuxChiffres(parties.jour)}`,
+    heure: `${deuxChiffres(parties.heure)}:${deuxChiffres(parties.minute)}`,
   };
 }
 

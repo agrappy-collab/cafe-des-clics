@@ -60,9 +60,9 @@ export function placesRestantes(atelier) {
 function textePlaces(atelier, pourBenevole) {
   const restantes = placesRestantes(atelier);
   if (pourBenevole) {
-    const s = atelier.inscrits > 1 ? 's' : '';
+    const marquePluriel = atelier.inscrits > 1 ? 's' : '';
     const complet = restantes === 0 ? ' : complet' : '';
-    return `${atelier.inscrits} inscrit${s} sur ${atelier.places} place${atelier.places > 1 ? 's' : ''}${complet}`;
+    return `${atelier.inscrits} inscrit${marquePluriel} sur ${atelier.places} place${atelier.places > 1 ? 's' : ''}${complet}`;
   }
   if (restantes === 0) return `Complet : les ${atelier.places} places sont prises`;
   return `Il reste ${restantes} place${restantes > 1 ? 's' : ''} sur ${atelier.places}`;
@@ -133,17 +133,17 @@ export function carteSeance(atelier, actions = [], { pourBenevole = false } = {}
 export function afficherParJour(conteneur, ateliers, fabriquerActions, options = {}) {
   const jours = new Map();
   for (const atelier of ateliers) {
-    const cle = cleJour(new Date(atelier.debut));
-    if (!jours.has(cle)) jours.set(cle, []);
-    jours.get(cle).push(atelier);
+    const cleDuJour = cleJour(new Date(atelier.debut));
+    if (!jours.has(cleDuJour)) jours.set(cleDuJour, []);
+    jours.get(cleDuJour).push(atelier);
   }
   const sections = [];
-  for (const [cle, liste] of jours) {
-    const idJour = `jour-${cle}`;
+  for (const [cleDuJour, seancesDuJour] of jours) {
+    const idJour = `jour-${cleDuJour}`;
     sections.push(creer('section', { classe: 'jour-seances', 'aria-labelledby': idJour },
-      creer('h2', { id: idJour, texte: titreJour(new Date(liste[0].debut)) }),
+      creer('h2', { id: idJour, texte: titreJour(new Date(seancesDuJour[0].debut)) }),
       creer('div', { classe: 'grille-seances' },
-        ...liste.map((atelier) => carteSeance(atelier, fabriquerActions(atelier), options)))));
+        ...seancesDuJour.map((atelier) => carteSeance(atelier, fabriquerActions(atelier), options)))));
   }
   conteneur.replaceChildren(...sections);
 }
@@ -179,7 +179,7 @@ export function boutonDesinscrire(atelier, apres) {
     texte: 'Me désinscrire',
   });
   bouton.addEventListener('click', async () => {
-    const ok = await confirmer({
+    const confirme = await confirmer({
       titre: 'Vous désinscrire de cet atelier ?',
       rappel: { titre: atelier.titre, texte: moment(new Date(atelier.debut)) },
       texte: 'Votre place sera libérée pour quelqu’un d’autre.',
@@ -187,7 +187,7 @@ export function boutonDesinscrire(atelier, apres) {
       non: 'Non, garder ma place',
       danger: true,
     });
-    if (!ok) return;
+    if (!confirme) return;
     bouton.disabled = true;
     const { error } = await supabase.rpc('desinscrire', { p_atelier_id: atelier.id });
     apres({ error });

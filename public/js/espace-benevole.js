@@ -87,11 +87,11 @@ function blocInscrits(atelier) {
 // --- Suppression -----------------------------------------------------------------
 
 async function supprimerSeance(atelier, bouton) {
-  const n = atelier.inscrits;
-  const texte = n === 0
+  const nombreInscrits = atelier.inscrits;
+  const texte = nombreInscrits === 0
     ? 'Personne n’est inscrit à cette séance.'
-    : `${n} personne${n > 1 ? 's sont inscrites' : ' est inscrite'} à cette séance. Pensez à les prévenir. Notez d’abord leurs numéros dans « Voir les inscrits » : après la suppression, la liste ne sera plus visible.`;
-  const ok = await confirmer({
+    : `${nombreInscrits} personne${nombreInscrits > 1 ? 's sont inscrites' : ' est inscrite'} à cette séance. Pensez à les prévenir. Notez d’abord leurs numéros dans « Voir les inscrits » : après la suppression, la liste ne sera plus visible.`;
+  const confirme = await confirmer({
     titre: 'Supprimer cette séance ?',
     rappel: { titre: atelier.titre, texte: moment(new Date(atelier.debut)) },
     texte,
@@ -99,7 +99,7 @@ async function supprimerSeance(atelier, bouton) {
     non: 'Non, garder la séance',
     danger: true,
   });
-  if (!ok) return;
+  if (!confirme) return;
 
   bouton.disabled = true;
   // .select() renvoie les lignes réellement supprimées. Piège connu : si les
@@ -117,8 +117,8 @@ async function supprimerSeance(atelier, bouton) {
   afficherMessage(zoneMessage, {
     type: 'succes',
     titre: 'La séance est supprimée.',
-    texte: n > 0
-      ? `${rappelSeance(atelier)}. N’oubliez pas de prévenir ${n === 1 ? 'la personne inscrite' : `les ${n} personnes inscrites`}.`
+    texte: nombreInscrits > 0
+      ? `${rappelSeance(atelier)}. N’oubliez pas de prévenir ${nombreInscrits === 1 ? 'la personne inscrite' : `les ${nombreInscrits} personnes inscrites`}.`
       : `${rappelSeance(atelier)}.`,
   });
 }

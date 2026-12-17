@@ -14,7 +14,7 @@ import { confirmer } from './dialogue.js';
 const formulaire = document.getElementById('formulaire');
 const zoneMessage = document.getElementById('zone-message');
 const chargement = document.getElementById('chargement');
-const champ = (id) => document.getElementById(id);
+const champParId = (id) => document.getElementById(id);
 
 const parametre = new URLSearchParams(window.location.search).get('id');
 const idSeance = /^\d{1,9}$/.test(parametre ?? '') ? Number(parametre) : null;
@@ -29,9 +29,9 @@ const CHAMPS = ['titre', 'description', 'categorie', 'niveau', 'date', 'heure', 
 
 // Liste des heures : de 8 h à 20 h (« 13 », affiché au format 24 h partout)
 function remplirHeures() {
-  for (let h = 8; h <= 20; h += 1) {
-    const valeur = String(h).padStart(2, '0');
-    champ('heure-h').append(new Option(valeur, valeur));
+  for (let heureDuJour = 8; heureDuJour <= 20; heureDuJour += 1) {
+    const valeur = String(heureDuJour).padStart(2, '0');
+    champParId('heure-h').append(new Option(valeur, valeur));
   }
 }
 
@@ -45,7 +45,7 @@ function choisir(liste, valeur) {
 }
 
 async function preparer() {
-  champ('date').min = cleJour(new Date()); // pas de date passée dans le calendrier
+  champParId('date').min = cleJour(new Date()); // pas de date passée dans le calendrier
   remplirHeures();
 
   if (parametre === null) { // création : formulaire vide
@@ -53,7 +53,7 @@ async function preparer() {
     return;
   }
 
-  champ('titre-page').textContent = 'Modifier la séance';
+  champParId('titre-page').textContent = 'Modifier la séance';
   document.title = 'Modifier la séance, Le Café des Clics';
 
   if (idSeance === null) {
@@ -93,24 +93,24 @@ function afficherIntrouvable(erreur = null) {
 }
 
 function remplir(seance) {
-  champ('titre').value = seance.titre;
-  champ('description').value = seance.description ?? '';
+  champParId('titre').value = seance.titre;
+  champParId('description').value = seance.description ?? '';
   cocher('categorie', seance.categorie);
   cocher('niveau', seance.niveau);
   const { jour, heure } = champsDepuisDate(new Date(seance.debut));
-  champ('date').value = jour;
-  const [h, m] = heure.split(':');
-  choisir(champ('heure-h'), h);
-  choisir(champ('heure-m'), m);
+  champParId('date').value = jour;
+  const [heures, minutes] = heure.split(':');
+  choisir(champParId('heure-h'), heures);
+  choisir(champParId('heure-m'), minutes);
   // Une séance déjà passée ne bloque pas le calendrier
-  if (jour < champ('date').min) champ('date').min = jour;
-  champ('duree').value = String(seance.duree_minutes);
-  champ('places').value = String(seance.places);
+  if (jour < champParId('date').min) champParId('date').min = jour;
+  champParId('duree').value = String(seance.duree_minutes);
+  champParId('places').value = String(seance.places);
 
   if (inscrits > 0) {
     const minimum = Math.max(1, inscrits);
-    champ('places').min = String(minimum);
-    champ('places-aide').textContent = `De ${minimum} à 30 : ${inscrits} personne${inscrits > 1 ? 's sont déjà inscrites' : ' est déjà inscrite'}.`;
+    champParId('places').min = String(minimum);
+    champParId('places-aide').textContent = `De ${minimum} à 30 : ${inscrits} personne${inscrits > 1 ? 's sont déjà inscrites' : ' est déjà inscrite'}.`;
   }
 }
 
@@ -122,14 +122,14 @@ function cocher(nom, valeur) {
 // --- Lecture et vérification du formulaire ----------------------------------------------
 
 function lireFormulaire() {
-  const titre = champ('titre').value.trim().replace(/\s+/g, ' ');
-  const description = champ('description').value.trim();
+  const titre = champParId('titre').value.trim().replace(/\s+/g, ' ');
+  const description = champParId('description').value.trim();
   const categorie = formulaire.querySelector('input[name="categorie"]:checked')?.value ?? '';
   const niveau = formulaire.querySelector('input[name="niveau"]:checked')?.value ?? '';
-  const jour = champ('date').value;
-  const heure = champ('heure-h').value ? `${champ('heure-h').value}:${champ('heure-m').value}` : '';
-  const duree = Number(champ('duree').value);
-  const placesTexte = champ('places').value.trim();
+  const jour = champParId('date').value;
+  const heure = champParId('heure-h').value ? `${champParId('heure-h').value}:${champParId('heure-m').value}` : '';
+  const duree = Number(champParId('duree').value);
+  const placesTexte = champParId('places').value.trim();
   const places = Number(placesTexte);
   const minimumPlaces = Math.max(1, inscrits);
 
@@ -162,9 +162,9 @@ function lireFormulaire() {
   if (!DUREES.includes(duree)) erreurs.push('duree'); // impossible avec la liste, sauf bricolage
 
   if (erreurs.length) {
-    let premier = champ(erreurs[0]);
+    let premier = champParId(erreurs[0]);
     if (['categorie', 'niveau'].includes(erreurs[0])) premier = formulaire.querySelector(`input[name="${erreurs[0]}"]`);
-    if (erreurs[0] === 'heure') premier = champ('heure-h');
+    if (erreurs[0] === 'heure') premier = champParId('heure-h');
     premier?.focus();
     return null;
   }
@@ -194,7 +194,7 @@ formulaire.addEventListener('submit', async (evenement) => {
 
   // Alerte de déplacement : seulement s'il y a des inscrits à prévenir
   if (deplacee && inscrits > 0) {
-    const ok = await confirmer({
+    const confirme = await confirmer({
       titre: 'Déplacer cette séance ?',
       rappel: {
         titre: valeurs.titre,
@@ -204,7 +204,7 @@ formulaire.addEventListener('submit', async (evenement) => {
       oui: 'Oui, déplacer la séance',
       non: 'Non, revenir au formulaire',
     });
-    if (!ok) return;
+    if (!confirme) return;
   }
 
   const finAttente = patienter(formulaire.querySelector('[type="submit"]'), 'Enregistrement…');
@@ -218,7 +218,7 @@ formulaire.addEventListener('submit', async (evenement) => {
     finAttente();
     if (String(error?.message).includes('PLACES_INSUFFISANTES')) {
       erreurChamp('places', messageErreur(error));
-      champ('places').focus();
+      champParId('places').focus();
       return;
     }
     afficherMessage(zoneMessage, {

@@ -63,7 +63,7 @@ def un_tour(numero, marie, jetons):
                  marie, retour=True)
     if statut != 201:
         sys.exit(f"Impossible de créer la séance : {message(reponse)}")
-    seance = reponse[0]["id"]
+    id_seance = reponse[0]["id"]
 
     demandes = [(nom, jeton) for nom, jeton in jetons.items() for _ in range(DEMANDES_PAR_PERSONNE)]
     depart = threading.Barrier(len(demandes))  # tout le monde attend, puis part ensemble
@@ -78,7 +78,7 @@ def un_tour(numero, marie, jetons):
         Renvoie : rien. Ajoute (nom, code HTTP, message d'erreur) à la liste
             reponses, protégée par verrou car tous les fils y écrivent."""
         depart.wait()
-        statut, reponse = appel("POST", "/rest/v1/rpc/inscrire", {"p_atelier_id": seance}, jeton)
+        statut, reponse = appel("POST", "/rest/v1/rpc/inscrire", {"p_atelier_id": id_seance}, jeton)
         with verrou:
             reponses.append((nom, statut, message(reponse)))
 
@@ -91,10 +91,10 @@ def un_tour(numero, marie, jetons):
     reussies = [nom for nom, statut, _ in reponses if statut in (200, 204)]
     refus = Counter(next((code for code in ("ATELIER_COMPLET", "DEJA_INSCRIT") if code in texte_erreur), texte_erreur or f"HTTP {statut}")
                     for _, statut, texte_erreur in reponses if statut not in (200, 204))
-    statut, reponse = appel("POST", "/rest/v1/rpc/inscrits_de", {"p_atelier_id": seance}, marie)
+    statut, reponse = appel("POST", "/rest/v1/rpc/inscrits_de", {"p_atelier_id": id_seance}, marie)
     en_base = len(reponse) if statut == 200 else -1
 
-    appel("DELETE", f"/rest/v1/ateliers?id=eq.{seance}", jeton=marie)
+    appel("DELETE", f"/rest/v1/ateliers?id=eq.{id_seance}", jeton=marie)
 
     reussi = (len(reussies) == PLACES and len(set(reussies)) == PLACES and en_base == PLACES
           and set(refus) <= {"ATELIER_COMPLET", "DEJA_INSCRIT"})
