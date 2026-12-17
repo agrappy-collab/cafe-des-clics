@@ -231,8 +231,11 @@ export function afficherMessagePrepare(zone) {
 // --- Erreurs -------------------------------------------------------------------------
 
 // Traduit une erreur de Supabase en phrase claire. Les codes en majuscules
-// viennent des fonctions SQL (raise exception 'ATELIER_COMPLET'...).
+// viennent des fonctions SQL (raise exception 'ATELIER_COMPLET'...). Le code
+// 42501 est celui de PostgreSQL quand les droits manquent, par exemple un
+// ajout refusé par les règles RLS.
 const ERREURS = {
+  42501: 'Votre compte n’a pas le droit de faire cette action.',
   invalid_credentials: 'Identifiant ou mot de passe incorrect.',
   user_already_exists: 'Cet identifiant est déjà pris. Choisissez-en un autre, par exemple en ajoutant un chiffre.',
   weak_password: 'Ce mot de passe est trop faible : choisissez au moins 8 caractères.',

@@ -142,7 +142,11 @@ statut, reponse = appel("PATCH", "/rest/v1/profils?identifiant=eq.jeanne.dupont"
 verdict("ne peut pas se promouvoir bénévole", statut in (401, 403), f"HTTP {statut}")
 statut, reponse = appel("POST", "/rest/v1/ateliers", {"titre": "Piratage", "categorie": "groupe",
                                            "debut": "2027-03-01T13:00:00Z", "duree_minutes": 60}, jeanne)
-verdict("ne crée pas de séance", statut in (401, 403), f"HTTP {statut}")
+# Le code 42501 (droits manquants) est celui que seance.js et outils.js
+# traduisent en « Votre compte n'a pas le droit… » : on vérifie qu'il arrive bien.
+code_erreur = reponse.get("code") if isinstance(reponse, dict) else None
+verdict("ne crée pas de séance (erreur 42501 : droits manquants)",
+        statut in (401, 403) and code_erreur == "42501", f"HTTP {statut}, code {code_erreur}")
 statut, reponse = appel("PATCH", f"/rest/v1/ateliers?id=eq.{id_autre_seance}", {"titre": "Pirate"}, jeanne, retour=True)
 verdict("ne modifie pas une séance (0 ligne modifiée, sans erreur)", statut == 200 and reponse == [], f"HTTP {statut}")
 statut, reponse = appel("DELETE", f"/rest/v1/ateliers?id=eq.{id_autre_seance}", jeton=jeanne, retour=True)

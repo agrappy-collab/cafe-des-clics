@@ -286,8 +286,12 @@ formulaire.addEventListener('submit', async (evenement) => {
   }
 
   const finAttente = patienter(formulaire.querySelector('[type="submit"]'), 'Enregistrement…');
-  // .select('id') renvoie les lignes réellement écrites : 0 ligne = refusé
-  // par les règles RLS (Supabase ne renvoie pas d'erreur dans ce cas).
+  // .select('id') renvoie les lignes réellement écrites. Les règles RLS ne
+  // refusent pas de la même façon selon l'opération :
+  // - modification : 0 ligne et pas d'erreur (séance supprimée entre-temps,
+  //   ou compte sans le droit), d'où le message du bas ;
+  // - création : une vraie erreur, code 42501, traduite par messageErreur
+  //   (outils.js).
   const { data, error } = original
     ? await supabase.from('ateliers').update(valeurs).eq('id', original.id).select('id')
     : await supabase.from('ateliers').insert(valeurs).select('id');
