@@ -41,7 +41,7 @@ from selenium.common.exceptions import TimeoutException, WebDriverException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
-from outils_test import PREFIXE_MAIL, appel, connexion, lire_env
+from outils_test import appel, connexion, jeton_de, lire_env
 
 # --- Réglages -------------------------------------------------------------------
 
@@ -118,25 +118,6 @@ def nettoyer_par_api(mot_de_passe_marie):
 CONNEXION_REFUSEE = 400
 
 
-def jeton_de(identifiant, mot_de_passe):
-    """Se connecte par l'API avec un compte.
-
-    Variante de connexion() (outils_test.py) qui, elle, arrête tout le script
-    en cas de refus. Ici, un refus est parfois le résultat attendu : après la
-    suppression du compte de test, la connexion DOIT échouer.
-
-    Entrées : identifiant (str), par exemple « jeanne.dupont » ;
-              mot_de_passe (str).
-    Renvoie : un tuple (jeton, statut). jeton (str) est le jeton de connexion,
-    ou None si la connexion n'a pas abouti ; statut (int) est le code HTTP de
-    la réponse. Il permet de distinguer un vrai refus (CONNEXION_REFUSEE) d'un
-    incident passager de Supabase (429 = trop de demandes, 5xx = panne)."""
-    statut, corps = appel("POST", "/auth/v1/token?grant_type=password",
-                          {"email": PREFIXE_MAIL + identifiant + "@gmail.com",
-                           "password": mot_de_passe})
-    return (corps["access_token"] if statut == 200 else None), statut
-
-
 def supprimer_compte_de_test():
     """Efface le compte créé par le test, s'il existe encore.
 
@@ -152,7 +133,7 @@ def supprimer_compte_de_test():
     raison (429, 5xx), car le compte est alors peut-être encore en base."""
     if not compte_de_test:
         return None
-    jeton, statut_connexion = jeton_de(compte_de_test["identifiant"], compte_de_test["mot_de_passe"])
+    jeton, statut_connexion, _ = jeton_de(compte_de_test["identifiant"], compte_de_test["mot_de_passe"])
     if statut_connexion == CONNEXION_REFUSEE:
         return None
     if not jeton:
@@ -452,14 +433,11 @@ def se_deconnecter(navigateur, accord):
 # NoSuchElementException de Selenium. main() attrape les deux (c'est une
 # WebDriverException).
 
-def visiteur(navigateur, mots_de_passe):
+def visiteur(navigateur):
     """Parcours 1 : ce que voit et ne peut pas faire une personne sans compte
     (liste des séances, « Mon espace » refusé, mauvais mot de passe).
 
-    Entrées :
-        navigateur (webdriver.Chrome) : le navigateur piloté.
-        mots_de_passe (dict str → str) : non utilisé par ce parcours (gardé
-            pour que tous les parcours se lancent de la même façon).
+    Entrée : navigateur (webdriver.Chrome), le navigateur piloté.
     Renvoie : rien. Chaque contrôle ajoute son verdict au bilan.
     Erreurs : lève Etape si une page ne réagit pas à temps."""
     print("=== 1. Visiteur (sans compte) ===")
@@ -834,7 +812,7 @@ def creation_de_compte(navigateur):
     # Vérification côté base : le profil existe, avec le rôle « participant »
     # (jamais bénévole, quoi qu'envoie la page) et le téléphone mis en forme.
     # Les règles RLS ne laissent un compte lire que son propre profil.
-    jeton, _ = jeton_de(compte_de_test["identifiant"], compte_de_test["mot_de_passe"])
+    jeton, _, _ = jeton_de(compte_de_test["identifiant"], compte_de_test["mot_de_passe"])
     _, profils = appel("GET", "/rest/v1/profils?select=identifiant,role,telephone", jeton=jeton)
     profil = profils[0] if isinstance(profils, list) and profils else {}
     verdict("en base : profil participant, téléphone « 06 00 00 00 00 »",
@@ -857,7 +835,7 @@ def creation_de_compte(navigateur):
     # Supabase empêcherait aussi la connexion, sans prouver que le compte est
     # effacé. Dans ce cas, le compte reste à nettoyer à la fin du script.
     statut = supprimer_compte_de_test()
-    _, statut_connexion = jeton_de(compte_de_test["identifiant"], compte_de_test["mot_de_passe"])
+    _, statut_connexion, _ = jeton_de(compte_de_test["identifiant"], compte_de_test["mot_de_passe"])
     supprime = statut_connexion == CONNEXION_REFUSEE
     verdict("le compte de test est supprimé (la connexion est ensuite refusée)",
             statut == 204 and supprime, f"code {statut}, puis connexion {statut_connexion}")
@@ -912,7 +890,7 @@ def main():
     navigateur = None
     try:
         navigateur = ouvrir_navigateur(visible)
-        visiteur(navigateur, mots_de_passe)
+        visiteur(navigateur)
         id_seance = benevole_cree_et_modifie(navigateur, mots_de_passe)
         participante(navigateur, mots_de_passe, id_seance)
         benevole_inscrits_et_suppression(navigateur, mots_de_passe, id_seance)
