@@ -4,7 +4,7 @@ Site **d'exercice** d'un café-atelier associatif **fictif** à Limoges, où l'o
 
 Réalisé en suivant la vidéo « Deviens un expert IA avec Claude en 6h » : maquette avec Claude Design, puis développement avec Claude Code.
 
-Sur la branche `mvp-inscriptions`, le site devient une **application d'inscription aux ateliers** : les participants créent un compte, s'inscrivent aux séances et se désinscrivent ; les bénévoles créent, modifient et suppriment les séances et consultent la liste des inscrits. La base ne contient que des **données fictives**.
+Le site est aussi une **application d'inscription aux ateliers** : les participants créent un compte, s'inscrivent aux séances et se désinscrivent ; les bénévoles créent, modifient et suppriment les séances et consultent la liste des inscrits. La base ne contient que des **données fictives**.
 
 ## Organisation
 

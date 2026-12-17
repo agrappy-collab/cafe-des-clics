@@ -1,6 +1,6 @@
 # Tests automatiques
 
-Deux scripts complémentaires, à relancer après chaque modification (tests de non-régression) :
+Trois scripts complémentaires, à relancer après chaque modification (tests de non-régression) :
 
 | Script | Ce qu'il teste | Comment | Tests |
 |---|---|---|---|
@@ -26,7 +26,12 @@ python tests/test_site.py http://localhost:8000    version locale (serveur lanc�
 
 Chaque script affiche ses tests, un bilan, et renvoie le code 0 si tout réussit. En cas d'échec, `test_site.py` indique la page en cours et enregistre une capture d'écran.
 
-Chaque script travaille sur **sa propre séance** (« Séance du test automatique », « Séance du test navigateur », « Séance du test de concurrence »), créée avec le compte de Marie puis supprimée à la fin avec ses inscriptions, même si le script s'arrête en route. Les essais faits à la main ne faussent donc pas les résultats, et rien ne reste dans la base.
+Chaque script travaille sur **sa propre séance** (« Séance du test automatique », « Séance du test navigateur », « Séance du test de concurrence »), créée avec le compte de Marie puis supprimée à la fin avec ses inscriptions. Les essais faits à la main ne faussent donc pas les résultats.
+
+Si un script s'arrête en route (erreur, Ctrl+C) :
+
+- `test_site.py` nettoie quand même tout de suite (bloc `finally`) : ses séances, et le compte de test qu'il a créé ;
+- `test_base.py` et `test_concurrence.py` laissent leurs séances en base jusqu'au lancement suivant, qui les supprime avant de commencer.
 
 ## Prérequis
 
