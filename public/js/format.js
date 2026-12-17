@@ -156,7 +156,11 @@ export function dateDepuisChamps(jourTexte, heureTexte) {
  */
 export function champsDepuisDate(date) {
   const parties = partiesParis(date);
-  // 7 → « 07 » : les champs du formulaire attendent toujours deux chiffres.
+  /**
+   * Écrit un nombre sur deux chiffres : les champs du formulaire l'attendent.
+   * @param {number} nombre  ex. 7
+   * @returns {string} ex. « 07 »
+   */
   const deuxChiffres = (nombre) => String(nombre).padStart(2, '0');
   return {
     jour: `${parties.annee}-${deuxChiffres(parties.mois)}-${deuxChiffres(parties.jour)}`,

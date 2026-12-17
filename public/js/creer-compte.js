@@ -40,8 +40,9 @@ const champTelephone = document.getElementById('telephone');
 /**
  * Garde seulement les chiffres d'un numéro de téléphone, 10 au plus. Un
  * indicatif « +33 » ou « 0033 » au début devient « 0 ».
- * Limite connue : « +33 » tapé caractère par caractère perd son « + » au
- * premier passage ; seul un numéro collé d'un coup est converti.
+ * Limite connue : un indicatif tapé caractère par caractère n'est pas
+ * converti (« + » seul est effacé, « 0033 » devient « 00 33 », que le
+ * motif ne reconnaît plus) ; seul un numéro collé d'un coup est converti.
  *
  * @param {string} texte  le numéro tel qu'il est dans le champ
  * @returns {string} les chiffres seuls, ex. « 0612345678 » (peut faire
@@ -99,6 +100,13 @@ function lireFormulaire() {
   const motDePasse = document.getElementById('mot-de-passe').value;
 
   const erreurs = [];
+  /**
+   * Note un champ en erreur si la condition n'est pas remplie.
+   * @param {string} id  id du champ (sa zone d'erreur est « <id>-erreur »)
+   * @param {boolean} condition  true si le champ est correct
+   * @param {string} texte  message à afficher sous le champ sinon
+   * @returns {void} rien ; ajoute id à la liste erreurs en cas d'échec
+   */
   const verifier = (id, condition, texte) => {
     if (condition) return;
     erreurChamp(id, texte);
@@ -131,7 +139,8 @@ function lireFormulaire() {
 
 // Envoi du formulaire : vérification, création du compte dans Supabase,
 // puis redirection (connectée) vers la page prévue, avec un message
-// d'accueil. Les erreurs connues (identifiant pris, mot de passe trop
+// d'accueil. Cas qui ne devrait pas arriver : sans session ouverte après la
+// création, la personne est envoyée vers la page de connexion. Les erreurs connues (identifiant pris, mot de passe trop
 // faible) s'affichent sous le champ concerné, les autres en haut de page.
 formulaire.addEventListener('submit', async (evenement) => {
   evenement.preventDefault();

@@ -167,8 +167,10 @@ export function etatInscrit(compte) {
  * page affiche le résultat. Si la personne répond « Non », rien ne se passe.
  *
  * @param {Atelier} atelier  la séance concernée
- * @param {function({error: Object|null}): void} apres  appelée après la
- *   réponse de la base ; error vaut null si la désinscription a réussi
+ * @param {function({error: Object|null}): (void|Promise<void>)} apres
+ *   appelée après la réponse de la base ; error vaut null si la
+ *   désinscription a réussi. Elle peut être asynchrone, mais elle n'est
+ *   pas attendue : une erreur qu'elle lèverait ne serait pas rattrapée ici.
  * @returns {HTMLButtonElement} le bouton, prêt à placer dans la carte
  */
 export function boutonDesinscrire(atelier, apres) {

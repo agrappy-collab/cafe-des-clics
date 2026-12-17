@@ -17,7 +17,11 @@ import { confirmer } from './dialogue.js';
 const formulaire = document.getElementById('formulaire');
 const zoneMessage = document.getElementById('zone-message');
 const chargement = document.getElementById('chargement');
-// Raccourci : l'élément de la page qui a cet id (string), ou null.
+/**
+ * Raccourci pour trouver un élément de la page.
+ * @param {string} id  l'id de l'élément, ex. 'titre'
+ * @returns {HTMLElement|null} l'élément, ou null s'il n'existe pas
+ */
 const champParId = (id) => document.getElementById(id);
 
 // « ?id=12 » dans l'adresse : modification de la séance 12. Absent : création.
@@ -198,6 +202,13 @@ function lireFormulaire() {
   const minimumPlaces = Math.max(1, inscrits);
 
   const erreurs = [];
+  /**
+   * Note un champ en erreur si la condition n'est pas remplie.
+   * @param {string} id  id du champ (sa zone d'erreur est « <id>-erreur »)
+   * @param {boolean} condition  true si le champ est correct
+   * @param {string} texte  message à afficher sous le champ sinon
+   * @returns {void} rien ; ajoute id à la liste erreurs en cas d'échec
+   */
   const verifier = (id, condition, texte) => {
     if (condition) return;
     erreurChamp(id, texte);
