@@ -73,16 +73,16 @@ resultats = []
 
 # --- Outils généraux --------------------------------------------------------------
 
-def verdict(nom, ok, detail=""):
+def verdict(nom, reussi, detail=""):
     """Enregistre le résultat d'un test et l'affiche sur une ligne.
 
     Entrées :
         nom (str) : ce que le test vérifie, en une phrase.
-        ok (bool) : True si le test a réussi.
+        reussi (bool) : True si le test a réussi.
         detail (str) : précision affichée entre parenthèses ; vide pour rien.
-    Renvoie : rien. Ajoute ok à la liste globale resultats (pour le bilan)."""
-    resultats.append(ok)
-    print(("  OK    " if ok else "  ECHEC ") + nom + (f"  ({detail})" if detail else ""))
+    Renvoie : rien. Ajoute reussi à la liste globale resultats (pour le bilan)."""
+    resultats.append(reussi)
+    print(("  OK    " if reussi else "  ECHEC ") + nom + (f"  ({detail})" if detail else ""))
 
 
 def statut_http(url):
@@ -92,8 +92,8 @@ def statut_http(url):
     Renvoie : int, le code HTTP (200 si la page existe, 404 sinon…).
     Erreurs : une coupure de réseau lève urllib.error.URLError."""
     try:
-        with urllib.request.urlopen(url) as r:
-            return r.status
+        with urllib.request.urlopen(url) as reponse_http:
+            return reponse_http.status
     except urllib.error.HTTPError as e:
         return e.code
 
@@ -228,9 +228,9 @@ def ouvrir_navigateur(visible):
     # Chrome. Un vieux chromedriver trouvé dans le PATH passerait avant lui et
     # refuserait un Chrome plus récent : on l'écarte, pour ce script seulement.
     os.environ["PATH"] = os.pathsep.join(
-        d for d in os.environ.get("PATH", "").split(os.pathsep)
-        if not (d and (os.path.isfile(os.path.join(d, "chromedriver.exe"))
-                       or os.path.isfile(os.path.join(d, "chromedriver")))))
+        dossier for dossier in os.environ.get("PATH", "").split(os.pathsep)
+        if not (dossier and (os.path.isfile(os.path.join(dossier, "chromedriver.exe"))
+                             or os.path.isfile(os.path.join(dossier, "chromedriver")))))
     return webdriver.Chrome(options=options)
 
 
@@ -468,7 +468,7 @@ def visiteur(navigateur, mots_de_passe):
     cartes = navigateur.find_elements(By.CSS_SELECTOR, "#liste-seances article.seance")
     verdict("la page Ateliers affiche des séances par jour", len(cartes) > 0
             and len(navigateur.find_elements(By.CSS_SELECTOR, ".jour-seances h2")) > 0, f"{len(cartes)} séances")
-    verdict("chaque séance indique ses places", all(c.find_elements(By.CLASS_NAME, "seance-places") for c in cartes))
+    verdict("chaque séance indique ses places", all(carte_affichee.find_elements(By.CLASS_NAME, "seance-places") for carte_affichee in cartes))
     verdict("l'en-tête propose « Se connecter »", navigateur.find_element(By.ID, "bouton-connexion").is_displayed())
 
     page(navigateur, "mon-espace.html")
@@ -505,7 +505,7 @@ def benevole_cree_et_modifie(navigateur, mots_de_passe):
     navigateur.find_element(By.XPATH, "//a[contains(., 'Créer une séance')]").click()
     attendre_url(navigateur, "seance.html")
     attendre(navigateur, lambda n: n.find_element(By.ID, "formulaire").is_displayed(), "le formulaire de séance")
-    heures = [o.text for o in Select(navigateur.find_element(By.ID, "heure-h")).options if o.get_attribute("value")]
+    heures = [option.text for option in Select(navigateur.find_element(By.ID, "heure-h")).options if option.get_attribute("value")]
     verdict("les heures sont au format 24 h (08 à 20)", heures[0] == "08" and heures[-1] == "20", f"{heures[0]} … {heures[-1]}")
 
     jour = (date.today() + timedelta(days=30)).isoformat()
@@ -532,10 +532,12 @@ def benevole_cree_et_modifie(navigateur, mots_de_passe):
     carte(navigateur, id_seance).find_element(By.XPATH, ".//a[normalize-space()='Modifier']").click()
     attendre_url(navigateur, f"seance.html?id={id_seance}")
     attendre(navigateur, lambda n: n.find_element(By.ID, "formulaire").is_displayed(), "le formulaire rempli")
-    h = Select(navigateur.find_element(By.ID, "heure-h")).first_selected_option.text
-    m = Select(navigateur.find_element(By.ID, "heure-m")).first_selected_option.text
-    d = navigateur.find_element(By.ID, "date").get_attribute("value")
-    verdict("le formulaire de modification reprend la date et l'heure", (d, h, m) == (jour, "14", "30"), f"{d} {h}:{m}")
+    heure_affichee = Select(navigateur.find_element(By.ID, "heure-h")).first_selected_option.text
+    minute_affichee = Select(navigateur.find_element(By.ID, "heure-m")).first_selected_option.text
+    date_affichee = navigateur.find_element(By.ID, "date").get_attribute("value")
+    verdict("le formulaire de modification reprend la date et l'heure",
+            (date_affichee, heure_affichee, minute_affichee) == (jour, "14", "30"),
+            f"{date_affichee} {heure_affichee}:{minute_affichee}")
 
     titre = navigateur.find_element(By.ID, "titre")
     titre.clear()
@@ -626,8 +628,8 @@ def benevole_inscrits_et_suppression(navigateur, mots_de_passe, id_seance):
 
     carte(navigateur, id_seance).find_element(By.TAG_NAME, "summary").click()
     attendre(navigateur, lambda n: "Mme Jeanne Dupont" in carte(n, id_seance).text, "la liste des inscrits")
-    tel = carte(navigateur, id_seance).find_elements(By.CSS_SELECTOR, ".liste-inscrits a[href^='tel:']")
-    verdict("la liste des inscrits montre Jeanne et son téléphone cliquable", len(tel) == 1)
+    liens_telephone = carte(navigateur, id_seance).find_elements(By.CSS_SELECTOR, ".liste-inscrits a[href^='tel:']")
+    verdict("la liste des inscrits montre Jeanne et son téléphone cliquable", len(liens_telephone) == 1)
 
     carte(navigateur, id_seance).find_element(By.XPATH, ".//button[normalize-space()='Supprimer']").click()
     confirmer_dialogue(navigateur, "1 personne est inscrite", "Oui, supprimer la séance")
@@ -744,7 +746,8 @@ def creation_de_compte(navigateur):
         "mot-de-passe": "au moins 8 caractères",
     }
     attendre(navigateur, lambda n: message_sous_le_champ(n, "civilite"), "les messages d'erreur")
-    manquants = [c for c, texte in attendus.items() if texte not in message_sous_le_champ(navigateur, c)]
+    manquants = [id_champ for id_champ, texte in attendus.items()
+                 if texte not in message_sous_le_champ(navigateur, id_champ)]
     verdict("formulaire vide : un message clair sous chacun des 6 champs", not manquants,
             "sans le bon message : " + ", ".join(manquants) if manquants else "")
 
@@ -875,25 +878,25 @@ def main():
     échec et une capture d'écran). Toute autre exception (ex. coupure de
     réseau, URLError) traverse main() après le nettoyage, sans bilan."""
     global SITE
-    arguments = [a for a in sys.argv[1:] if not a.startswith("--")]
+    arguments = [argument for argument in sys.argv[1:] if not argument.startswith("--")]
     if arguments:
         SITE = arguments[0].rstrip("/")
     visible = "--voir" in sys.argv
 
-    env = lire_env()
-    manquants = [v for v in COMPTES.values() if v not in env]
+    variables_env = lire_env()
+    manquants = [nom_variable for nom_variable in COMPTES.values() if nom_variable not in variables_env]
     if manquants:
         sys.exit("Variables absentes du .env : " + ", ".join(manquants))
-    mots_de_passe = {ident: env[var] for ident, var in COMPTES.items()}
+    mots_de_passe = {identifiant: variables_env[nom_variable] for identifiant, nom_variable in COMPTES.items()}
 
     print(f"Site testé : {SITE}\n")
     nettoyer_par_api(mots_de_passe["marie.martin"])  # restes d'une exécution interrompue
 
     print("=== 0. Pages en ligne ===")
-    absentes = [p or "/" for p in PAGES if statut_http(f"{SITE}/{p}") != 200]
+    absentes = [chemin_page or "/" for chemin_page in PAGES if statut_http(f"{SITE}/{chemin_page}") != 200]
     verdict("les pages et fichiers du site répondent", not absentes, ", ".join(absentes))
     if SITE.startswith("https://"):
-        publics = [p for p in PRIVES if statut_http(f"{SITE}/{p}") == 200]
+        publics = [chemin_page for chemin_page in PRIVES if statut_http(f"{SITE}/{chemin_page}") == 200]
         verdict("la base, les tests et la config ne sont pas en ligne", not publics, ", ".join(publics))
     print()
 

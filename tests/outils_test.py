@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 
 # Informations publiques du projet (les mêmes que dans le code du site).
-URL = "https://yokrflggreymbvpxhjxf.supabase.co"
+ADRESSE_PROJET = "https://yokrflggreymbvpxhjxf.supabase.co"
 CLE_PUBLIQUE = "sb_publishable_vCd7qYdnsFFBO3ppacVPbA_Vm558JSw"
 PREFIXE_MAIL = "arnaud2cafedesclics+"
 
@@ -35,8 +35,8 @@ def lire_env():
         chemin = os.path.join(dossier, ".env")
         if os.path.isfile(chemin):
             variables = {}
-            with open(chemin, encoding="utf-8") as f:
-                for ligne in f:
+            with open(chemin, encoding="utf-8") as fichier:
+                for ligne in fichier:
                     ligne = ligne.strip()
                     if ligne and not ligne.startswith("#") and "=" in ligne:
                         cle, valeur = ligne.split("=", 1)
@@ -77,11 +77,11 @@ def appel(methode, chemin, corps=None, jeton=None, retour=False):
     if retour:
         entetes["Prefer"] = "return=representation"
     donnees = json.dumps(corps).encode() if corps is not None else None
-    req = urllib.request.Request(URL + chemin, data=donnees, headers=entetes, method=methode)
+    requete = urllib.request.Request(ADRESSE_PROJET + chemin, data=donnees, headers=entetes, method=methode)
     try:
-        with urllib.request.urlopen(req) as r:
-            texte = r.read().decode()
-            return r.status, (json.loads(texte) if texte else None)
+        with urllib.request.urlopen(requete) as reponse_http:
+            texte = reponse_http.read().decode()
+            return reponse_http.status, (json.loads(texte) if texte else None)
     except urllib.error.HTTPError as e:
         texte = e.read().decode()
         try:
@@ -117,8 +117,8 @@ def connexion(identifiant, mot_de_passe):
         Quand un refus est un résultat attendu, utiliser plutôt jeton_de()
         de test_site.py, qui renvoie le jeton (ou None) et le code HTTP
         au lieu d'arrêter."""
-    s, c = appel("POST", "/auth/v1/token?grant_type=password",
+    statut, reponse = appel("POST", "/auth/v1/token?grant_type=password",
                  {"email": PREFIXE_MAIL + identifiant + "@gmail.com", "password": mot_de_passe})
-    if s != 200:
-        sys.exit(f"Connexion impossible pour {identifiant} : {message(c)}")
-    return c["access_token"]
+    if statut != 200:
+        sys.exit(f"Connexion impossible pour {identifiant} : {message(reponse)}")
+    return reponse["access_token"]

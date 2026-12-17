@@ -58,12 +58,12 @@ def un_tour(numero, marie, jetons):
         et seulement des refus « complet » ou « déjà inscrit ».
     Erreurs : arrête le script (sys.exit) si la séance ne peut pas être créée."""
     debut = (datetime.now(timezone.utc) + timedelta(days=30)).replace(microsecond=0).isoformat()
-    s, c = appel("POST", "/rest/v1/ateliers", {"titre": TITRE, "categorie": "groupe", "niveau": "tous",
+    statut, reponse = appel("POST", "/rest/v1/ateliers", {"titre": TITRE, "categorie": "groupe", "niveau": "tous",
                                                "debut": debut, "duree_minutes": 60, "places": PLACES},
                  marie, retour=True)
-    if s != 201:
-        sys.exit(f"Impossible de créer la séance : {message(c)}")
-    seance = c[0]["id"]
+    if statut != 201:
+        sys.exit(f"Impossible de créer la séance : {message(reponse)}")
+    seance = reponse[0]["id"]
 
     demandes = [(nom, jeton) for nom, jeton in jetons.items() for _ in range(DEMANDES_PAR_PERSONNE)]
     depart = threading.Barrier(len(demandes))  # tout le monde attend, puis part ensemble
@@ -78,30 +78,30 @@ def un_tour(numero, marie, jetons):
         Renvoie : rien. Ajoute (nom, code HTTP, message d'erreur) à la liste
             reponses, protégée par verrou car tous les fils y écrivent."""
         depart.wait()
-        s, c = appel("POST", "/rest/v1/rpc/inscrire", {"p_atelier_id": seance}, jeton)
+        statut, reponse = appel("POST", "/rest/v1/rpc/inscrire", {"p_atelier_id": seance}, jeton)
         with verrou:
-            reponses.append((nom, s, message(c)))
+            reponses.append((nom, statut, message(reponse)))
 
-    fils = [threading.Thread(target=inscrire, args=d) for d in demandes]
-    for f in fils:
-        f.start()
-    for f in fils:
-        f.join()
+    fils = [threading.Thread(target=inscrire, args=demande) for demande in demandes]
+    for fil in fils:
+        fil.start()
+    for fil in fils:
+        fil.join()
 
-    reussies = [nom for nom, s, _ in reponses if s in (200, 204)]
-    refus = Counter(next((code for code in ("ATELIER_COMPLET", "DEJA_INSCRIT") if code in m), m or f"HTTP {s}")
-                    for _, s, m in reponses if s not in (200, 204))
-    s, c = appel("POST", "/rest/v1/rpc/inscrits_de", {"p_atelier_id": seance}, marie)
-    en_base = len(c) if s == 200 else -1
+    reussies = [nom for nom, statut, _ in reponses if statut in (200, 204)]
+    refus = Counter(next((code for code in ("ATELIER_COMPLET", "DEJA_INSCRIT") if code in texte_erreur), texte_erreur or f"HTTP {statut}")
+                    for _, statut, texte_erreur in reponses if statut not in (200, 204))
+    statut, reponse = appel("POST", "/rest/v1/rpc/inscrits_de", {"p_atelier_id": seance}, marie)
+    en_base = len(reponse) if statut == 200 else -1
 
     appel("DELETE", f"/rest/v1/ateliers?id=eq.{seance}", jeton=marie)
 
-    ok = (len(reussies) == PLACES and len(set(reussies)) == PLACES and en_base == PLACES
+    reussi = (len(reussies) == PLACES and len(set(reussies)) == PLACES and en_base == PLACES
           and set(refus) <= {"ATELIER_COMPLET", "DEJA_INSCRIT"})
     detail = (f"{len(reponses)} demandes, {len(reussies)} réussies ({', '.join(sorted(reussies))}), "
               f"{en_base} inscrits en base, refus : {dict(refus)}")
-    print(("  OK    " if ok else "  ECHEC ") + f"tour {numero} : {detail}")
-    return ok
+    print(("  OK    " if reussi else "  ECHEC ") + f"tour {numero} : {detail}")
+    return reussi
 
 
 def main():
@@ -113,19 +113,19 @@ def main():
         réussissent, sys.exit(1) sinon.
     Erreurs : arrête le script (sys.exit) si une variable manque dans le
         .env ou si une connexion est refusée."""
-    env = lire_env()
-    manquants = [v for v in [*PARTICIPANTS.values(), "CDC_BENEVOLE_MARIE_MARTIN"] if v not in env]
+    variables_env = lire_env()
+    manquants = [nom_variable for nom_variable in [*PARTICIPANTS.values(), "CDC_BENEVOLE_MARIE_MARTIN"] if nom_variable not in variables_env]
     if manquants:
         sys.exit("Variables absentes du .env : " + ", ".join(manquants))
 
-    marie = connexion("marie.martin", env["CDC_BENEVOLE_MARIE_MARTIN"])
-    jetons = {nom: connexion(nom, env[var]) for nom, var in PARTICIPANTS.items()}
+    marie = connexion("marie.martin", variables_env["CDC_BENEVOLE_MARIE_MARTIN"])
+    jetons = {nom: connexion(nom, variables_env[nom_variable]) for nom, nom_variable in PARTICIPANTS.items()}
     # Restes d'une exécution interrompue
     appel("DELETE", "/rest/v1/ateliers?titre=eq." + urllib.parse.quote(TITRE), jeton=marie)
 
     total = len(jetons) * DEMANDES_PAR_PERSONNE
     print(f"=== {total} demandes simultanées sur une séance à {PLACES} places, {TOURS} tours ===")
-    resultats = [un_tour(i, marie, jetons) for i in range(1, TOURS + 1)]
+    resultats = [un_tour(numero_tour, marie, jetons) for numero_tour in range(1, TOURS + 1)]
     print(f"\nBILAN : {sum(resultats)} tours réussis sur {TOURS}")
     sys.exit(0 if all(resultats) else 1)
 
