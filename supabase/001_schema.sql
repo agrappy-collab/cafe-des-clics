@@ -16,6 +16,10 @@
 --   5. Contrôle des places quand un bénévole modifie une séance
 --   6. Fonctions appelées par le site : ateliers_a_venir, inscrire,
 --      desinscrire, inscrits_de
+--   7. Qui peut appeler quelles fonctions
+--
+-- Chaque fonction est précédée d'un bloc qui indique ses entrées, ce qu'elle
+-- renvoie et ses erreurs (même modèle que 003_supprimer_compte.sql).
 -- =============================================================================
 
 
@@ -82,6 +86,18 @@ create index inscriptions_participant_idx on public.inscriptions (participant_id
 -- propriétaire, ce qui lui permet d'écrire dans profils.
 -- « set search_path = '' » : protège contre le détournement de noms d'objets.
 
+-- creer_profil() : crée le profil d'un nouveau compte (fonction de trigger).
+--   Entrée  : aucun paramètre. Comme toute fonction de trigger, elle reçoit
+--             la ligne insérée dans auth.users sous le nom « new » : elle en
+--             lit email (text), id (uuid) et raw_user_meta_data (jsonb :
+--             civilite, prenom, nom, telephone).
+--   Renvoie : trigger, c'est-à-dire la ligne « new » inchangée (le compte
+--             est bien créé).
+--   Erreurs : 'FORMAT_COMPTE_INVALIDE' si le mail n'est pas de la forme
+--             arnaud2cafedesclics+<identifiant>@gmail.com. Une donnée
+--             manquante ou hors des règles de la table profils (civilité,
+--             longueur du nom, téléphone, identifiant déjà pris) fait aussi
+--             échouer la création. Dans tous les cas, le compte n'est pas créé.
 create function public.creer_profil()
 returns trigger
 language plpgsql
@@ -122,6 +138,11 @@ create trigger apres_creation_compte
 -- « security definer » évite une boucle : les règles de profils ne sont pas
 -- réévaluées quand cette fonction lit profils.
 
+-- est_benevole() : dit si le compte connecté est un bénévole.
+--   Entrée  : aucun paramètre (le compte est celui de la requête, auth.uid()).
+--   Renvoie : boolean. true pour un bénévole ; false pour un participant
+--             ou un visiteur non connecté.
+--   Erreurs : aucune.
 create function public.est_benevole()
 returns boolean
 language sql
@@ -193,6 +214,14 @@ create policy "Lire ses inscriptions, ou toutes pour un bénévole"
 -- -----------------------------------------------------------------------------
 -- Règle 6 du cadrage : on ne peut pas baisser les places sous le nombre d'inscrits.
 
+-- verifier_places() : refuse une modification qui mettrait moins de places
+-- que d'inscrits (fonction de trigger, avant la modification de « places »).
+--   Entrée  : aucun paramètre. Elle reçoit la séance modifiée sous le nom
+--             « new » et en lit id (bigint) et places (integer).
+--   Renvoie : trigger, c'est-à-dire la ligne « new » inchangée (la
+--             modification est acceptée).
+--   Erreurs : 'PLACES_INSUFFISANTES' si le nouveau nombre de places est
+--             inférieur au nombre d'inscrits ; la modification est annulée.
 create function public.verifier_places()
 returns trigger
 language plpgsql
@@ -218,9 +247,18 @@ create trigger avant_modification_places
 -- Les erreurs sont des codes en MAJUSCULES : le site les traduit en phrases
 -- claires en français.
 
--- Séances à venir, avec le nombre d'inscrits et « suis-je inscrit ? ».
--- Lisible sans compte : un visiteur voit les places restantes, mais jamais
--- qui est inscrit.
+-- ateliers_a_venir() : séances à venir, avec le nombre d'inscrits et
+-- « suis-je inscrit ? ». Lisible sans compte : un visiteur voit les places
+-- restantes, mais jamais qui est inscrit.
+--   Entrée  : aucun paramètre.
+--   Renvoie : une table, une ligne par séance qui n'a pas encore commencé,
+--             de la plus proche à la plus lointaine. Colonnes : celles de la
+--             séance (id bigint, titre, description, categorie, niveau en
+--             text, debut timestamptz, duree_minutes et places en integer),
+--             plus inscrits (integer, nombre d'inscrits) et deja_inscrit
+--             (boolean, true si le compte connecté y est inscrit ; toujours
+--             false pour un visiteur).
+--   Erreurs : aucune.
 create function public.ateliers_a_venir()
 returns table (
   id bigint, titre text, description text, categorie text, niveau text,
@@ -243,9 +281,20 @@ as $$
   order by a.debut;
 $$;
 
--- Inscription. « for update » verrouille la séance le temps de l'inscription :
--- si deux personnes cliquent en même temps sur la dernière place, la seconde
--- attend la première, puis voit la séance complète.
+-- inscrire(p_atelier_id) : inscrit le compte connecté à une séance.
+-- « for update » verrouille la séance le temps de l'inscription : si deux
+-- personnes cliquent en même temps sur la dernière place, la seconde attend
+-- la première, puis voit la séance complète.
+--   Entrée  : p_atelier_id (bigint), le numéro de la séance. Le compte
+--             inscrit est toujours celui qui appelle (auth.uid()), jamais
+--             un autre.
+--   Renvoie : void (rien). Appelée par l'API, la réponse est un code 204.
+--   Erreurs : 'CONNEXION_REQUISE' (personne n'est connecté),
+--             'ATELIER_INTROUVABLE' (la séance n'existe pas),
+--             'ATELIER_COMMENCE' (elle a déjà commencé),
+--             'DEJA_INSCRIT' (le compte y est déjà inscrit),
+--             'ATELIER_COMPLET' (plus de place).
+--             Le site les traduit en phrases dans outils.js (messageErreur).
 create function public.inscrire(p_atelier_id bigint)
 returns void
 language plpgsql
@@ -285,7 +334,14 @@ begin
 end;
 $$;
 
--- Désinscription, possible jusqu'au début de la séance (règle 4 du cadrage).
+-- desinscrire(p_atelier_id) : désinscrit le compte connecté d'une séance,
+-- possible jusqu'au début de la séance (règle 4 du cadrage).
+--   Entrée  : p_atelier_id (bigint), le numéro de la séance. Seule
+--             l'inscription du compte qui appelle (auth.uid()) est effacée.
+--   Renvoie : void (rien). Appelée par l'API, la réponse est un code 204.
+--   Erreurs : 'CONNEXION_REQUISE' (personne n'est connecté),
+--             'DESINSCRIPTION_IMPOSSIBLE' (le compte n'était pas inscrit,
+--             la séance n'existe pas ou elle a déjà commencé).
 create function public.desinscrire(p_atelier_id bigint)
 returns void
 language plpgsql
@@ -310,7 +366,15 @@ begin
 end;
 $$;
 
--- Liste des inscrits d'une séance, réservée aux bénévoles (règle 9 du cadrage).
+-- inscrits_de(p_atelier_id) : liste des inscrits d'une séance, réservée aux
+-- bénévoles (règle 9 du cadrage).
+--   Entrée  : p_atelier_id (bigint), le numéro de la séance.
+--   Renvoie : une table, une ligne par inscrit, triée par nom puis prénom.
+--             Colonnes : civilite, prenom, nom, telephone (text) et
+--             inscrit_le (timestamptz, date de l'inscription). Table vide si
+--             personne n'est inscrit ou si la séance n'existe pas.
+--   Erreurs : 'ACCES_REFUSE' si le compte qui appelle n'est pas bénévole
+--             (ou si personne n'est connecté).
 create function public.inscrits_de(p_atelier_id bigint)
 returns table (civilite text, prenom text, nom text, telephone text, inscrit_le timestamptz)
 language plpgsql
