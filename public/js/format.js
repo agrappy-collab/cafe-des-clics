@@ -125,9 +125,12 @@ function decalageParis(date) {
  *
  * @param {string} jourTexte  jour au format « AAAA-MM-JJ », ex. « 2027-01-12 »
  * @param {string} heureTexte  heure au format « HH:MM », ex. « 14:00 »
- * @returns {Date} l'instant correspondant. Aucune erreur n'est levée : si
- *   les textes sont mal formés, la Date est invalide (isNaN(date) vaut
- *   true) ; c'est à l'appelant de vérifier la saisie avant.
+ * @returns {Date} l'instant correspondant
+ * @throws {RangeError} si un texte est vide ou pas numérique (ex. '' ou 'abc').
+ *   Attention : des nombres hors limites ne lèvent PAS d'erreur, ils
+ *   débordent sans prévenir (mois 13 → janvier de l'année suivante, 99:99 →
+ *   plus de 4 jours plus tard). L'appelant doit donc vérifier la saisie
+ *   avant : seance.js contrôle le format, et ses heures viennent d'une liste.
  */
 export function dateDepuisChamps(jourTexte, heureTexte) {
   const [an, mois, jourDuMois] = jourTexte.split('-').map(Number);

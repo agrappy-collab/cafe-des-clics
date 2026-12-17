@@ -246,6 +246,12 @@ create trigger avant_modification_places
 -- -----------------------------------------------------------------------------
 -- Les erreurs sont des codes en MAJUSCULES : le site les traduit en phrases
 -- claires en français.
+--
+-- Visiteur non connecté : sauf ateliers_a_venir(), ces fonctions lui sont
+-- fermées (section 7). L'API refuse alors l'appel AVANT d'exécuter la
+-- fonction (code 401, « permission denied ») : il ne reçoit donc pas les codes
+-- comme 'CONNEXION_REQUISE' ou 'ACCES_REFUSE'. Ces tests dans les fonctions
+-- restent une seconde sécurité.
 
 -- ateliers_a_venir() : séances à venir, avec le nombre d'inscrits et
 -- « suis-je inscrit ? ». Lisible sans compte : un visiteur voit les places
