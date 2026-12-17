@@ -9,8 +9,15 @@ import {
   creer, accord, nomPage, pageSure, preparerMessage, afficherMessagePrepare,
 } from './outils.js';
 
-// Renvoie le compte connecté avec son profil, ou null si personne n'est connecté.
-// { id, identifiant, civilite, prenom, nom, role }
+/**
+ * Lit le compte connecté sur cet appareil et son profil dans la base.
+ *
+ * @returns {Promise<Object|null>} le compte
+ *   { id, identifiant, civilite, prenom, nom, role } (tout en string ;
+ *   role vaut 'participant' ou 'benevole'), ou null si personne n'est
+ *   connecté. Attention : renvoie aussi null si la lecture du profil échoue
+ *   (réseau coupé, par exemple), comme si personne n'était connecté.
+ */
 export async function lireCompte() {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) return null;
@@ -23,8 +30,13 @@ export async function lireCompte() {
   return { id: session.user.id, ...profil };
 }
 
-// À appeler au chargement de chaque page : prépare l'en-tête, affiche le
-// message laissé par la page précédente, et renvoie le compte (ou null).
+/**
+ * À appeler au chargement de chaque page : prépare l'en-tête, affiche le
+ * message laissé par la page précédente, et renvoie le compte.
+ *
+ * @returns {Promise<Object|null>} le compte connecté, sous la forme
+ *   renvoyée par lireCompte(), ou null (aucun paramètre)
+ */
 export async function demarrerPage() {
   const compte = await lireCompte();
   preparerEntete(compte);
@@ -32,6 +44,14 @@ export async function demarrerPage() {
   return compte;
 }
 
+/**
+ * Adapte l'en-tête de la page au compte : lien de la page courante mis en
+ * évidence, entrée « Mon espace » ou « Espace bénévole » selon le rôle,
+ * bouton « Se connecter » ou « Se déconnecter », nom de la personne.
+ *
+ * @param {Object|null} compte  compte renvoyé par lireCompte(), ou null
+ * @returns {void} rien
+ */
 function preparerEntete(compte) {
   const page = nomPage();
 
@@ -70,6 +90,14 @@ function preparerEntete(compte) {
   info.hidden = false;
 }
 
+/**
+ * Déconnecte la personne de cet appareil, puis la renvoie à l'accueil avec
+ * le message « Vous êtes bien déconnecté(e) ».
+ *
+ * @param {Object} compte  compte connecté (lireCompte()), utilisé pour
+ *   accorder le message selon la civilité
+ * @returns {Promise<void>} rien ; la page change aussitôt
+ */
 export async function seDeconnecter(compte) {
   // scope « local » : déconnecte cet appareil seulement
   await supabase.auth.signOut({ scope: 'local' });
@@ -81,10 +109,15 @@ export async function seDeconnecter(compte) {
   window.location.href = 'index.html';
 }
 
-// Où aller après la connexion ou la création du compte ?
-// connexion.html?suite=ateliers.html&atelier=12 → ateliers.html#seance-12
-// Sans « suite » (ou si elle n'est pas dans la liste des pages sûres) :
-// espace bénévole pour un bénévole, liste des ateliers pour un participant.
+/**
+ * Où aller après la connexion ou la création du compte ?
+ * connexion.html?suite=ateliers.html&atelier=12 → ateliers.html#seance-12
+ * Sans « suite » (ou si elle n'est pas dans la liste des pages sûres) :
+ * espace bénévole pour un bénévole, liste des ateliers pour un participant.
+ *
+ * @param {string} role  rôle du compte : 'participant' ou 'benevole'
+ * @returns {string} la page de destination, ex. « ateliers.html#seance-12 »
+ */
 export function destinationApresConnexion(role) {
   const parametres = new URLSearchParams(window.location.search);
   let page = pageSure(parametres.get('suite'))
@@ -94,15 +127,28 @@ export function destinationApresConnexion(role) {
   return page;
 }
 
-// Numéro de la séance choisie avant de se connecter (ou null)
+/**
+ * Lit le numéro de la séance choisie avant de se connecter (paramètre
+ * « ?atelier= » de l'adresse). Seuls 1 à 9 chiffres sont acceptés.
+ *
+ * @returns {string|null} le numéro (en texte, ex. '12'), ou null s'il est
+ *   absent ou mal formé (aucun paramètre)
+ */
 export function numeroAtelierDemande() {
   const atelier = new URLSearchParams(window.location.search).get('atelier') ?? '';
   return /^\d{1,9}$/.test(atelier) ? atelier : null;
 }
 
-// Page réservée aux bénévoles : un participant est renvoyé vers « Mon espace ».
-// (Confort seulement : même sans cette redirection, la base refuserait
-// toutes les actions de bénévole à un participant.)
+/**
+ * Page réservée aux bénévoles : un participant est renvoyé vers « Mon
+ * espace », un visiteur vers l'accueil (voir exigerConnexion).
+ * (Confort seulement : même sans cette redirection, la base refuserait
+ * toutes les actions de bénévole à un participant.)
+ *
+ * @param {Object|null} compte  compte renvoyé par lireCompte(), ou null
+ * @returns {boolean} true si la page peut s'afficher ; false si la
+ *   personne est en train d'être redirigée (la page doit alors s'arrêter)
+ */
 export function exigerBenevole(compte) {
   if (!exigerConnexion(compte)) return false;
   if (compte.role === 'benevole') return true;
@@ -115,8 +161,14 @@ export function exigerBenevole(compte) {
   return false;
 }
 
-// Page réservée aux comptes connectés : sinon, retour à l'accueil avec un
-// message (décision d'Arnaud du 8 déc.).
+/**
+ * Page réservée aux comptes connectés : sinon, retour à l'accueil avec un
+ * message (décision d'Arnaud du 8 déc.).
+ *
+ * @param {Object|null} compte  compte renvoyé par lireCompte(), ou null
+ * @returns {boolean} true si quelqu'un est connecté ; false si la personne
+ *   est en train d'être redirigée vers l'accueil
+ */
 export function exigerConnexion(compte) {
   if (compte) return true;
   preparerMessage({
