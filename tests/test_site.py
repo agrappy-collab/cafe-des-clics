@@ -284,177 +284,177 @@ def se_deconnecter(navigateur, accord):
 
 # --- Les parcours -------------------------------------------------------------------
 
-def visiteur(nav, mdp):
+def visiteur(navigateur, mots_de_passe):
     print("=== 1. Visiteur (sans compte) ===")
-    page(nav, "ateliers.html")
-    attendre_liste(nav)
-    cartes = nav.find_elements(By.CSS_SELECTOR, "#liste-seances article.seance")
+    page(navigateur, "ateliers.html")
+    attendre_liste(navigateur)
+    cartes = navigateur.find_elements(By.CSS_SELECTOR, "#liste-seances article.seance")
     verdict("la page Ateliers affiche des séances par jour", len(cartes) > 0
-            and len(nav.find_elements(By.CSS_SELECTOR, ".jour-seances h2")) > 0, f"{len(cartes)} séances")
+            and len(navigateur.find_elements(By.CSS_SELECTOR, ".jour-seances h2")) > 0, f"{len(cartes)} séances")
     verdict("chaque séance indique ses places", all(c.find_elements(By.CLASS_NAME, "seance-places") for c in cartes))
-    verdict("l'en-tête propose « Se connecter »", nav.find_element(By.ID, "bouton-connexion").is_displayed())
+    verdict("l'en-tête propose « Se connecter »", navigateur.find_element(By.ID, "bouton-connexion").is_displayed())
 
-    page(nav, "mon-espace.html")
-    attendre_url(nav, "index.html")
-    attendre_texte(nav, "Connectez-vous pour accéder à cette page.")
+    page(navigateur, "mon-espace.html")
+    attendre_url(navigateur, "index.html")
+    attendre_texte(navigateur, "Connectez-vous pour accéder à cette page.")
     verdict("« Mon espace » sans connexion renvoie à l'accueil avec un message", True)
 
-    page(nav, "connexion.html")
-    nav.find_element(By.ID, "identifiant").send_keys("jeanne.dupont")
-    nav.find_element(By.ID, "mot-de-passe").send_keys("pas-le-bon-mot-de-passe")
-    nav.find_element(By.CSS_SELECTOR, "#formulaire button[type=submit]").click()
-    attendre_texte(nav, "Identifiant ou mot de passe incorrect.")
-    verdict("un mauvais mot de passe est refusé avec un message clair", nom_page(nav.current_url) == "connexion.html")
+    page(navigateur, "connexion.html")
+    navigateur.find_element(By.ID, "identifiant").send_keys("jeanne.dupont")
+    navigateur.find_element(By.ID, "mot-de-passe").send_keys("pas-le-bon-mot-de-passe")
+    navigateur.find_element(By.CSS_SELECTOR, "#formulaire button[type=submit]").click()
+    attendre_texte(navigateur, "Identifiant ou mot de passe incorrect.")
+    verdict("un mauvais mot de passe est refusé avec un message clair", nom_page(navigateur.current_url) == "connexion.html")
 
 
-def benevole_cree_et_modifie(nav, mdp):
+def benevole_cree_et_modifie(navigateur, mots_de_passe):
     print("\n=== 2. Bénévole (Marie) : créer et modifier une séance ===")
-    page(nav, "connexion.html")
-    se_connecter(nav, "marie.martin", mdp["marie.martin"])
-    attendre_url(nav, "espace-benevole.html")
-    attendre_texte(nav, "Bonjour Marie")
+    page(navigateur, "connexion.html")
+    se_connecter(navigateur, "marie.martin", mots_de_passe["marie.martin"])
+    attendre_url(navigateur, "espace-benevole.html")
+    attendre_texte(navigateur, "Bonjour Marie")
     verdict("Marie arrive dans l'espace bénévole", True)
 
-    nav.find_element(By.XPATH, "//a[contains(., 'Créer une séance')]").click()
-    attendre_url(nav, "seance.html")
-    attendre(nav, lambda n: n.find_element(By.ID, "formulaire").is_displayed(), "le formulaire de séance")
-    heures = [o.text for o in Select(nav.find_element(By.ID, "heure-h")).options if o.get_attribute("value")]
+    navigateur.find_element(By.XPATH, "//a[contains(., 'Créer une séance')]").click()
+    attendre_url(navigateur, "seance.html")
+    attendre(navigateur, lambda n: n.find_element(By.ID, "formulaire").is_displayed(), "le formulaire de séance")
+    heures = [o.text for o in Select(navigateur.find_element(By.ID, "heure-h")).options if o.get_attribute("value")]
     verdict("les heures sont au format 24 h (08 à 20)", heures[0] == "08" and heures[-1] == "20", f"{heures[0]} … {heures[-1]}")
 
     jour = (date.today() + timedelta(days=30)).isoformat()
-    nav.find_element(By.ID, "titre").send_keys(TITRE)
-    cliquer_js(nav, nav.find_element(By.CSS_SELECTOR, "input[name=categorie][value=smartphone]"))
+    navigateur.find_element(By.ID, "titre").send_keys(TITRE)
+    cliquer_js(navigateur, navigateur.find_element(By.CSS_SELECTOR, "input[name=categorie][value=smartphone]"))
     # Le champ date natif dépend de la langue du navigateur : on donne sa valeur directement
-    nav.execute_script("arguments[0].value = arguments[1];", nav.find_element(By.ID, "date"), jour)
-    Select(nav.find_element(By.ID, "heure-h")).select_by_value("14")
-    Select(nav.find_element(By.ID, "heure-m")).select_by_value("30")
-    Select(nav.find_element(By.ID, "duree")).select_by_value("60")
-    places = nav.find_element(By.ID, "places")
+    navigateur.execute_script("arguments[0].value = arguments[1];", navigateur.find_element(By.ID, "date"), jour)
+    Select(navigateur.find_element(By.ID, "heure-h")).select_by_value("14")
+    Select(navigateur.find_element(By.ID, "heure-m")).select_by_value("30")
+    Select(navigateur.find_element(By.ID, "duree")).select_by_value("60")
+    places = navigateur.find_element(By.ID, "places")
     places.clear()
     places.send_keys("2")
-    nav.find_element(By.CSS_SELECTOR, "#formulaire button[type=submit]").click()
+    navigateur.find_element(By.CSS_SELECTOR, "#formulaire button[type=submit]").click()
 
-    attendre_url(nav, "espace-benevole.html#seance-")
-    id_seance = int(nav.current_url.rsplit("#seance-", 1)[1])
-    attendre_texte(nav, "La séance est créée.")
-    texte = carte(nav, id_seance).text
+    attendre_url(navigateur, "espace-benevole.html#seance-")
+    id_seance = int(navigateur.current_url.rsplit("#seance-", 1)[1])
+    attendre_texte(navigateur, "La séance est créée.")
+    texte = carte(navigateur, id_seance).text
     verdict("la séance est créée et affichée", TITRE in texte, f"séance {id_seance}")
     verdict("l'heure saisie est l'heure affichée (pas de décalage)", "De 14 h 30 à 15 h 30" in texte)
     verdict("le nombre d'inscrits est affiché", "0 inscrit sur 2 places" in texte)
 
-    carte(nav, id_seance).find_element(By.XPATH, ".//a[normalize-space()='Modifier']").click()
-    attendre_url(nav, f"seance.html?id={id_seance}")
-    attendre(nav, lambda n: n.find_element(By.ID, "formulaire").is_displayed(), "le formulaire rempli")
-    h = Select(nav.find_element(By.ID, "heure-h")).first_selected_option.text
-    m = Select(nav.find_element(By.ID, "heure-m")).first_selected_option.text
-    d = nav.find_element(By.ID, "date").get_attribute("value")
+    carte(navigateur, id_seance).find_element(By.XPATH, ".//a[normalize-space()='Modifier']").click()
+    attendre_url(navigateur, f"seance.html?id={id_seance}")
+    attendre(navigateur, lambda n: n.find_element(By.ID, "formulaire").is_displayed(), "le formulaire rempli")
+    h = Select(navigateur.find_element(By.ID, "heure-h")).first_selected_option.text
+    m = Select(navigateur.find_element(By.ID, "heure-m")).first_selected_option.text
+    d = navigateur.find_element(By.ID, "date").get_attribute("value")
     verdict("le formulaire de modification reprend la date et l'heure", (d, h, m) == (jour, "14", "30"), f"{d} {h}:{m}")
 
-    titre = nav.find_element(By.ID, "titre")
+    titre = navigateur.find_element(By.ID, "titre")
     titre.clear()
     titre.send_keys(TITRE_MODIFIE)
-    places = nav.find_element(By.ID, "places")
+    places = navigateur.find_element(By.ID, "places")
     places.clear()
     places.send_keys("1")
-    nav.find_element(By.CSS_SELECTOR, "#formulaire button[type=submit]").click()
-    attendre_url(nav, f"espace-benevole.html#seance-{id_seance}")
-    attendre_texte(nav, "La séance est modifiée.")
-    texte = carte(nav, id_seance).text
+    navigateur.find_element(By.CSS_SELECTOR, "#formulaire button[type=submit]").click()
+    attendre_url(navigateur, f"espace-benevole.html#seance-{id_seance}")
+    attendre_texte(navigateur, "La séance est modifiée.")
+    texte = carte(navigateur, id_seance).text
     verdict("la modification est enregistrée (titre, 1 place)", TITRE_MODIFIE in texte and "sur 1 place" in texte)
 
-    se_deconnecter(nav, "déconnectée")
+    se_deconnecter(navigateur, "déconnectée")
     verdict("Marie se déconnecte", True)
     return id_seance
 
 
-def participante(nav, mdp, id_seance):
+def participante(navigateur, mots_de_passe, id_seance):
     print("\n=== 3. Participante (Jeanne) : inscription et désinscription ===")
-    page(nav, "ateliers.html")
-    lien = carte(nav, id_seance).find_element(By.CSS_SELECTOR, "a.bouton-principal")
+    page(navigateur, "ateliers.html")
+    lien = carte(navigateur, id_seance).find_element(By.CSS_SELECTOR, "a.bouton-principal")
     verdict("un visiteur voit « M’inscrire », qui mène à la connexion",
             f"atelier={id_seance}" in lien.get_attribute("href"))
     lien.click()
-    se_connecter(nav, "jeanne.dupont", mdp["jeanne.dupont"])
-    attendre_url(nav, f"ateliers.html#seance-{id_seance}")
+    se_connecter(navigateur, "jeanne.dupont", mots_de_passe["jeanne.dupont"])
+    attendre_url(navigateur, f"ateliers.html#seance-{id_seance}")
     verdict("après la connexion, Jeanne revient sur la séance choisie", True)
 
-    carte(nav, id_seance).find_element(By.CSS_SELECTOR, "button.bouton-principal").click()
-    attendre_texte(nav, "C’est noté, vous êtes inscrite !")
-    verdict("Jeanne s'inscrit", "Vous êtes inscrite" in carte(nav, id_seance).text)
+    carte(navigateur, id_seance).find_element(By.CSS_SELECTOR, "button.bouton-principal").click()
+    attendre_texte(navigateur, "C’est noté, vous êtes inscrite !")
+    verdict("Jeanne s'inscrit", "Vous êtes inscrite" in carte(navigateur, id_seance).text)
 
-    page(nav, "mon-espace.html")
-    attendre_liste(nav)
-    carte(nav, id_seance).find_element(By.XPATH, ".//button[normalize-space()='Me désinscrire']").click()
-    confirmer_dialogue(nav, "Votre place sera libérée", "Oui, me désinscrire")
-    attendre_texte(nav, "C’est fait, vous êtes désinscrite.")
-    carte_absente(nav, id_seance)
+    page(navigateur, "mon-espace.html")
+    attendre_liste(navigateur)
+    carte(navigateur, id_seance).find_element(By.XPATH, ".//button[normalize-space()='Me désinscrire']").click()
+    confirmer_dialogue(navigateur, "Votre place sera libérée", "Oui, me désinscrire")
+    attendre_texte(navigateur, "C’est fait, vous êtes désinscrite.")
+    carte_absente(navigateur, id_seance)
     verdict("la séance était dans « Mon espace » ; Jeanne s'en désinscrit", True)
 
-    page(nav, "ateliers.html")
-    carte(nav, id_seance).find_element(By.CSS_SELECTOR, "button.bouton-principal").click()
-    attendre_texte(nav, "C’est noté, vous êtes inscrite !")
+    page(navigateur, "ateliers.html")
+    carte(navigateur, id_seance).find_element(By.CSS_SELECTOR, "button.bouton-principal").click()
+    attendre_texte(navigateur, "C’est noté, vous êtes inscrite !")
     verdict("Jeanne se réinscrit (la place était bien libérée)", True)
 
-    page(nav, "espace-benevole.html")
-    attendre_url(nav, "mon-espace.html")
-    attendre_texte(nav, "Cette page est réservée aux bénévoles.")
+    page(navigateur, "espace-benevole.html")
+    attendre_url(navigateur, "mon-espace.html")
+    attendre_texte(navigateur, "Cette page est réservée aux bénévoles.")
     verdict("l'espace bénévole lui est refusé (retour à « Mon espace »)", True)
 
-    se_deconnecter(nav, "déconnectée")
-    page(nav, "ateliers.html")
-    texte = carte(nav, id_seance).text
+    se_deconnecter(navigateur, "déconnectée")
+    page(navigateur, "ateliers.html")
+    texte = carte(navigateur, id_seance).text
     verdict("un visiteur voit la séance « Complet »", "Complet" in texte, texte.splitlines()[-1])
 
 
-def benevole_inscrits_et_suppression(nav, mdp, id_seance):
+def benevole_inscrits_et_suppression(navigateur, mots_de_passe, id_seance):
     print("\n=== 4. Bénévole (Marie) : liste des inscrits et suppression ===")
-    page(nav, "connexion.html")
-    se_connecter(nav, "marie.martin", mdp["marie.martin"])
-    attendre_url(nav, "espace-benevole.html")
-    attendre_liste(nav)
+    page(navigateur, "connexion.html")
+    se_connecter(navigateur, "marie.martin", mots_de_passe["marie.martin"])
+    attendre_url(navigateur, "espace-benevole.html")
+    attendre_liste(navigateur)
     verdict("la séance affiche « 1 inscrit sur 1 place : complet »",
-            "1 inscrit sur 1 place : complet" in carte(nav, id_seance).text)
+            "1 inscrit sur 1 place : complet" in carte(navigateur, id_seance).text)
 
-    carte(nav, id_seance).find_element(By.TAG_NAME, "summary").click()
-    attendre(nav, lambda n: "Mme Jeanne Dupont" in carte(n, id_seance).text, "la liste des inscrits")
-    tel = carte(nav, id_seance).find_elements(By.CSS_SELECTOR, ".liste-inscrits a[href^='tel:']")
+    carte(navigateur, id_seance).find_element(By.TAG_NAME, "summary").click()
+    attendre(navigateur, lambda n: "Mme Jeanne Dupont" in carte(n, id_seance).text, "la liste des inscrits")
+    tel = carte(navigateur, id_seance).find_elements(By.CSS_SELECTOR, ".liste-inscrits a[href^='tel:']")
     verdict("la liste des inscrits montre Jeanne et son téléphone cliquable", len(tel) == 1)
 
-    carte(nav, id_seance).find_element(By.XPATH, ".//button[normalize-space()='Supprimer']").click()
-    confirmer_dialogue(nav, "1 personne est inscrite", "Oui, supprimer la séance")
-    attendre_texte(nav, "La séance est supprimée.")
-    carte_absente(nav, id_seance)
+    carte(navigateur, id_seance).find_element(By.XPATH, ".//button[normalize-space()='Supprimer']").click()
+    confirmer_dialogue(navigateur, "1 personne est inscrite", "Oui, supprimer la séance")
+    attendre_texte(navigateur, "La séance est supprimée.")
+    carte_absente(navigateur, id_seance)
     verdict("l'alerte annonce 1 inscrite ; la séance est supprimée", True)
 
-    se_deconnecter(nav, "déconnectée")
+    se_deconnecter(navigateur, "déconnectée")
 
 
-def telephone(nav):
+def telephone(navigateur):
     print("\n=== 5. Affichage sur téléphone ===")
-    nav.set_window_size(400, 850)
-    page(nav, "index.html")
-    bouton = attendre(nav, lambda n: n.find_element(By.CLASS_NAME, "bouton-menu"), "le bouton Menu")
-    deroulant = nav.find_element(By.ID, "menu-deroulant")
+    navigateur.set_window_size(400, 850)
+    page(navigateur, "index.html")
+    bouton = attendre(navigateur, lambda n: n.find_element(By.CLASS_NAME, "bouton-menu"), "le bouton Menu")
+    deroulant = navigateur.find_element(By.ID, "menu-deroulant")
     verdict("le bouton « Menu » est affiché et le menu est replié",
             bouton.is_displayed() and not deroulant.is_displayed())
     bouton.click()
-    attendre(nav, lambda n: deroulant.is_displayed(), "l'ouverture du menu")
+    attendre(navigateur, lambda n: deroulant.is_displayed(), "l'ouverture du menu")
     verdict("le menu se déplie, avec « Se connecter » dedans",
             bouton.get_attribute("aria-expanded") == "true"
-            and nav.find_element(By.ID, "bouton-connexion").is_displayed())
-    nav.set_window_size(1280, 900)
+            and navigateur.find_element(By.ID, "bouton-connexion").is_displayed())
+    navigateur.set_window_size(1280, 900)
 
 
-def message_sous_le_champ(nav, id_champ):
+def message_sous_le_champ(navigateur, id_champ):
     """Texte du message d'erreur affiché sous un champ (vide s'il est caché).
 
     Chaque champ du formulaire a sa zone d'erreur « <id>-erreur » (voir
     creer-compte.html), remplie par erreurChamp() dans outils.js."""
-    zone = nav.find_element(By.ID, f"{id_champ}-erreur")
+    zone = navigateur.find_element(By.ID, f"{id_champ}-erreur")
     return zone.text if zone.is_displayed() else ""
 
 
-def coller(nav, element, texte):
+def coller(navigateur, element, texte):
     """Simule un copier-coller : tout le texte arrive d'un coup dans le champ.
 
     send_keys() tape caractère par caractère. Pour le téléphone, ce n'est pas
@@ -462,25 +462,25 @@ def coller(nav, element, texte):
     à la main ne passe pas par le même chemin que « +33 6 12… » collé depuis
     un répertoire. On remplit donc le champ par JavaScript, puis on prévient
     la page avec l'événement « input », comme le fait un vrai collage."""
-    nav.execute_script(
+    navigateur.execute_script(
         "arguments[0].value = arguments[1];"
         "arguments[0].dispatchEvent(new Event('input', { bubbles: true }));",
         element, texte)
 
 
-def remplir_formulaire_compte(nav, identifiant, mot_de_passe):
+def remplir_formulaire_compte(navigateur, identifiant, mot_de_passe):
     """Remplit tout le formulaire « Créer mon compte » avec des valeurs valides,
     sauf l'identifiant et le mot de passe, choisis par l'appelant."""
-    cliquer_js(nav, nav.find_element(By.CSS_SELECTOR, "input[name=civilite][value=madame]"))
+    cliquer_js(navigateur, navigateur.find_element(By.CSS_SELECTOR, "input[name=civilite][value=madame]"))
     for id_champ, valeur in (("prenom", "Test"), ("nom", "Automatique"),
                              ("telephone", "0600000000"),
                              ("identifiant", identifiant), ("mot-de-passe", mot_de_passe)):
-        champ = nav.find_element(By.ID, id_champ)
+        champ = navigateur.find_element(By.ID, id_champ)
         champ.clear()
         champ.send_keys(valeur)
 
 
-def creation_de_compte(nav):
+def creation_de_compte(navigateur):
     """Parcours 6 : teste la page « Créer mon compte » de bout en bout.
 
     Vérifie les messages d'erreur du formulaire, la mise en forme du
@@ -488,7 +488,7 @@ def creation_de_compte(nav):
     puis crée un vrai compte participant et l'efface avec la fonction SQL
     supprimer_mon_compte().
 
-    Entrée : nav (webdriver.Chrome), le navigateur piloté par le script.
+    Entrée : navigateur (webdriver.Chrome), le navigateur piloté par le script.
     Renvoie : rien. Chaque contrôle ajoute son verdict au bilan.
     Effets de bord : remplit la variable globale compte_de_test pendant la
     création, puis la vide une fois le compte effacé.
@@ -501,8 +501,8 @@ def creation_de_compte(nav):
     # --- a) Formulaire envoyé vide : un message sous chaque champ ------------------
     # Ces contrôles sont faits par la page (creer-compte.js) AVANT tout appel à
     # la base : la personne sait tout de suite quoi corriger.
-    page(nav, "creer-compte.html")
-    bouton_creer = attendre(nav, lambda n: n.find_element(By.CSS_SELECTOR, "#formulaire button[type=submit]"),
+    page(navigateur, "creer-compte.html")
+    bouton_creer = attendre(navigateur, lambda n: n.find_element(By.CSS_SELECTOR, "#formulaire button[type=submit]"),
                             "le formulaire de création de compte")
     bouton_creer.click()
     attendus = {
@@ -513,16 +513,16 @@ def creation_de_compte(nav):
         "identifiant": "au moins 3 caractères",
         "mot-de-passe": "au moins 8 caractères",
     }
-    attendre(nav, lambda n: message_sous_le_champ(n, "civilite"), "les messages d'erreur")
-    manquants = [c for c, texte in attendus.items() if texte not in message_sous_le_champ(nav, c)]
+    attendre(navigateur, lambda n: message_sous_le_champ(n, "civilite"), "les messages d'erreur")
+    manquants = [c for c, texte in attendus.items() if texte not in message_sous_le_champ(navigateur, c)]
     verdict("formulaire vide : un message clair sous chacun des 6 champs", not manquants,
             "sans le bon message : " + ", ".join(manquants) if manquants else "")
 
     # --- b) Le téléphone est mis en forme pendant la saisie ------------------------
     # (« champ_telephone » et non « telephone » : ce nom est déjà celui du
-    # parcours telephone(nav) plus haut dans ce fichier.)
-    champ_telephone = nav.find_element(By.ID, "telephone")
-    coller(nav, champ_telephone, "+33 6 12 34 56 78")
+    # parcours telephone(navigateur) plus haut dans ce fichier.)
+    champ_telephone = navigateur.find_element(By.ID, "telephone")
+    coller(navigateur, champ_telephone, "+33 6 12 34 56 78")
     verdict("« +33 6 12 34 56 78 » collé devient « 06 12 34 56 78 »",
             champ_telephone.get_attribute("value") == "06 12 34 56 78", champ_telephone.get_attribute("value"))
 
@@ -536,32 +536,32 @@ def creation_de_compte(nav):
     # --- c) Aperçu de l'identifiant ------------------------------------------------
     # La personne peut taper son nom comme elle veut : la page lui montre
     # l'identifiant qui sera vraiment enregistré (minuscules, sans accent).
-    identifiant = nav.find_element(By.ID, "identifiant")
+    identifiant = navigateur.find_element(By.ID, "identifiant")
     identifiant.send_keys("Hélène Dupont")
     # On attend que l'aperçu soit rempli, puis on compare son texte exact.
-    apercu = attendre(nav, lambda n: n.find_element(By.ID, "identifiant-apercu").text,
+    apercu = attendre(navigateur, lambda n: n.find_element(By.ID, "identifiant-apercu").text,
                       "l'aperçu de l'identifiant")
     verdict("l'aperçu montre l'identifiant enregistré (« helene.dupont »)",
             apercu == "Votre identifiant sera : helene.dupont", apercu)
 
     # --- d) Mot de passe trop court, puis identifiant déjà pris --------------------
-    remplir_formulaire_compte(nav, "jeanne.dupont", "court")
+    remplir_formulaire_compte(navigateur, "jeanne.dupont", "court")
     bouton_creer.click()
-    attendre(nav, lambda n: message_sous_le_champ(n, "mot-de-passe"), "le message sur le mot de passe")
+    attendre(navigateur, lambda n: message_sous_le_champ(n, "mot-de-passe"), "le message sur le mot de passe")
     verdict("un mot de passe de moins de 8 caractères est refusé",
-            "au moins 8 caractères" in message_sous_le_champ(nav, "mot-de-passe"))
+            "au moins 8 caractères" in message_sous_le_champ(navigateur, "mot-de-passe"))
 
     # Cette fois, le formulaire est valide : la demande part vers la base, qui
     # refuse car « jeanne.dupont » existe déjà. Aucun compte n'est créé.
-    champ_mdp = nav.find_element(By.ID, "mot-de-passe")
-    champ_mdp.clear()
-    champ_mdp.send_keys("un-mot-de-passe-assez-long")
+    champ_mot_de_passe = navigateur.find_element(By.ID, "mot-de-passe")
+    champ_mot_de_passe.clear()
+    champ_mot_de_passe.send_keys("un-mot-de-passe-assez-long")
     bouton_creer.click()
-    attendre(nav, lambda n: message_sous_le_champ(n, "identifiant"), "la réponse de la base")
+    attendre(navigateur, lambda n: message_sous_le_champ(n, "identifiant"), "la réponse de la base")
     verdict("un identifiant déjà pris est refusé avec un message clair",
-            "déjà pris" in message_sous_le_champ(nav, "identifiant")
-            and nom_page(nav.current_url) == "creer-compte.html",
-            message_sous_le_champ(nav, "identifiant")[:60])
+            "déjà pris" in message_sous_le_champ(navigateur, "identifiant")
+            and nom_page(navigateur.current_url) == "creer-compte.html",
+            message_sous_le_champ(navigateur, "identifiant")[:60])
 
     # --- e) Création réussie d'un vrai compte ---------------------------------------
     # Garde-fou : sans la fonction supprimer_mon_compte() dans la base, le
@@ -577,17 +577,17 @@ def creation_de_compte(nav):
     # au hasard : il ne sert que pendant ce test et n'est écrit nulle part.
     compte_de_test["identifiant"] = "test.auto." + datetime.now().strftime("%m%d%H%M%S")
     compte_de_test["mot_de_passe"] = secrets.token_urlsafe(16)
-    page(nav, "creer-compte.html")
-    bouton_creer = attendre(nav, lambda n: n.find_element(By.CSS_SELECTOR, "#formulaire button[type=submit]"),
+    page(navigateur, "creer-compte.html")
+    bouton_creer = attendre(navigateur, lambda n: n.find_element(By.CSS_SELECTOR, "#formulaire button[type=submit]"),
                             "le formulaire de création de compte")
-    remplir_formulaire_compte(nav, compte_de_test["identifiant"], compte_de_test["mot_de_passe"])
+    remplir_formulaire_compte(navigateur, compte_de_test["identifiant"], compte_de_test["mot_de_passe"])
     bouton_creer.click()
 
     # Après la création, la personne est connectée et envoyée vers les ateliers.
-    attendre_url(nav, "ateliers.html")
-    attendre_texte(nav, "Bienvenue Test ! Votre compte est créé.")
+    attendre_url(navigateur, "ateliers.html")
+    attendre_texte(navigateur, "Bienvenue Test ! Votre compte est créé.")
     verdict("le compte est créé : bienvenue, connectée, page Ateliers",
-            nav.find_element(By.ID, "bouton-deconnexion").is_displayed(), compte_de_test["identifiant"])
+            navigateur.find_element(By.ID, "bouton-deconnexion").is_displayed(), compte_de_test["identifiant"])
 
     # Vérification côté base : le profil existe, avec le rôle « participant »
     # (jamais bénévole, quoi qu'envoie la page) et le téléphone mis en forme.
@@ -599,7 +599,7 @@ def creation_de_compte(nav):
             profil.get("role") == "participant" and profil.get("telephone") == "06 00 00 00 00",
             str(profil))
 
-    se_deconnecter(nav, "déconnectée")
+    se_deconnecter(navigateur, "déconnectée")
 
     # --- f) Suppression du compte de test ---------------------------------------------
     # Un visiteur (sans jeton) ne doit pas pouvoir appeler la fonction : la base
@@ -641,10 +641,10 @@ def main():
     manquants = [v for v in COMPTES.values() if v not in env]
     if manquants:
         sys.exit("Variables absentes du .env : " + ", ".join(manquants))
-    mdp = {ident: env[var] for ident, var in COMPTES.items()}
+    mots_de_passe = {ident: env[var] for ident, var in COMPTES.items()}
 
     print(f"Site testé : {SITE}\n")
-    nettoyer_par_api(mdp["marie.martin"])  # restes d'une exécution interrompue
+    nettoyer_par_api(mots_de_passe["marie.martin"])  # restes d'une exécution interrompue
 
     print("=== 0. Pages en ligne ===")
     absentes = [p or "/" for p in PAGES if statut_http(f"{SITE}/{p}") != 200]
@@ -654,35 +654,35 @@ def main():
         verdict("la base, les tests et la config ne sont pas en ligne", not publics, ", ".join(publics))
     print()
 
-    nav = None
+    navigateur = None
     try:
-        nav = ouvrir_navigateur(visible)
-        visiteur(nav, mdp)
-        id_seance = benevole_cree_et_modifie(nav, mdp)
-        participante(nav, mdp, id_seance)
-        benevole_inscrits_et_suppression(nav, mdp, id_seance)
-        telephone(nav)
-        creation_de_compte(nav)
-        relever_console(nav)
+        navigateur = ouvrir_navigateur(visible)
+        visiteur(navigateur, mots_de_passe)
+        id_seance = benevole_cree_et_modifie(navigateur, mots_de_passe)
+        participante(navigateur, mots_de_passe, id_seance)
+        benevole_inscrits_et_suppression(navigateur, mots_de_passe, id_seance)
+        telephone(navigateur)
+        creation_de_compte(navigateur)
+        relever_console(navigateur)
         print("\n=== 7. Sécurité du navigateur ===")
         verdict("aucune ressource bloquée par la politique de sécurité (CSP)",
                 not blocages_csp, blocages_csp[0][:150] if blocages_csp else "")
     except (Etape, WebDriverException) as e:
         detail = str(e).splitlines()[0] if str(e) else type(e).__name__
         verdict("parcours interrompu", False, detail)
-        if nav:
+        if navigateur:
             capture = os.path.join(tempfile.gettempdir(), "cafe-des-clics-echec.png")
-            nav.save_screenshot(capture)
-            print(f"        Page au moment de l'échec : {nav.current_url}")
+            navigateur.save_screenshot(capture)
+            print(f"        Page au moment de l'échec : {navigateur.current_url}")
             print(f"        Capture d'écran : {capture}")
     finally:
-        if nav:
-            nav.quit()
+        if navigateur:
+            navigateur.quit()
         # Le compte de test passe EN PREMIER : le nettoyage des séances
         # (nettoyer_par_api) arrête tout le script si Marie ne peut pas se
         # connecter, et le compte ne serait alors jamais effacé.
         nettoyer_compte_de_test()
-        nettoyer_par_api(mdp["marie.martin"])
+        nettoyer_par_api(mots_de_passe["marie.martin"])
 
     print(f"\nBILAN : {sum(resultats)} tests réussis sur {len(resultats)}")
     sys.exit(0 if all(resultats) else 1)
