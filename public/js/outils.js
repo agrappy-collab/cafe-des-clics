@@ -35,7 +35,10 @@ export const FORMAT_IDENTIFIANT = /^[a-z0-9._-]{3,30}$/;
 /**
  * Construit l'adresse mail technique d'un compte. Supabase identifie les
  * comptes par une adresse mail ; les personnes, elles, ne retiennent qu'un
- * identifiant. Aucun mail n'est envoyé à cette adresse.
+ * identifiant. Aucun mail n'est envoyé à cette adresse, tant que la
+ * confirmation par mail reste désactivée dans les réglages
+ * d'authentification de Supabase (option « Confirm email ») : sinon, les
+ * mails arriveraient dans la boîte Gmail du café.
  *
  * @param {string} identifiant  identifiant déjà normalisé, ex. « jeanne.dupont »
  * @returns {string} l'adresse mail correspondante (préfixe et domaine de config.js)

@@ -20,7 +20,8 @@ import { confirmer } from './dialogue.js';
  * @property {number} duree_minutes
  * @property {number} places  nombre total de places
  * @property {number} inscrits  nombre de personnes inscrites
- * @property {boolean} [deja_inscrit]  true si le compte connecté y est inscrit
+ * @property {boolean} deja_inscrit  true si le compte connecté y est inscrit
+ *   (toujours false pour un visiteur)
  */
 
 // Noms affichés des catégories et des niveaux (les clés sont celles de la base).
@@ -52,8 +53,9 @@ export function placesRestantes(atelier) {
  * @param {Atelier} atelier  la séance
  * @param {boolean} pourBenevole  true pour la version bénévole (nombre
  *   d'inscrits), false pour la version participant (places restantes)
- * @returns {string} ex. « 1 inscrit sur 2 places » (bénévole) ou
- *   « Il reste 3 places sur 8 » (participant)
+ * @returns {string} version bénévole : « 1 inscrit sur 2 places », ou
+ *   « 2 inscrits sur 2 places : complet » ; version participant :
+ *   « Il reste 3 places sur 8 », ou « Complet : les 8 places sont prises »
  */
 function textePlaces(atelier, pourBenevole) {
   const restantes = placesRestantes(atelier);

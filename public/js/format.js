@@ -125,7 +125,9 @@ function decalageParis(date) {
  *
  * @param {string} jourTexte  jour au format « AAAA-MM-JJ », ex. « 2027-01-12 »
  * @param {string} heureTexte  heure au format « HH:MM », ex. « 14:00 »
- * @returns {Date} l'instant correspondant
+ * @returns {Date} l'instant correspondant. Aucune erreur n'est levée : si
+ *   les textes sont mal formés, la Date est invalide (isNaN(date) vaut
+ *   true) ; c'est à l'appelant de vérifier la saisie avant.
  */
 export function dateDepuisChamps(jourTexte, heureTexte) {
   const [an, mois, jourDuMois] = jourTexte.split('-').map(Number);
