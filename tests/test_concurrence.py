@@ -25,15 +25,17 @@ from datetime import datetime, timedelta, timezone
 
 from outils_test import appel, connexion, lire_env, message
 
+# Comptes qui envoient les demandes, avec la variable du .env qui contient
+# leur mot de passe.
 PARTICIPANTS = {
     "jeanne.dupont": "CDC_PARTICIPANT_JEANNE_DUPONT",
     "paul.durand": "CDC_PARTICIPANT_PAUL_DURAND",
     "lucie.bernard": "CDC_PARTICIPANT_LUCIE_BERNARD",
     "tricheur": "CDC_PARTICIPANT_TRICHEUR",
 }
-DEMANDES_PAR_PERSONNE = 3
-PLACES = 2
-TOURS = 5
+DEMANDES_PAR_PERSONNE = 3   # chaque compte clique 3 fois en même temps
+PLACES = 2                  # places de la séance créée pour le test
+TOURS = 5                   # nombre de répétitions du test complet
 TITRE = "Séance du test de concurrence"
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -41,6 +43,20 @@ if hasattr(sys.stdout, "reconfigure"):
 
 
 def un_tour(numero, marie, jetons):
+    """Fait un tour du test : crée une séance, envoie toutes les demandes
+    d'inscription au même instant, compte les résultats, puis supprime la
+    séance. Affiche une ligne OK ou ECHEC avec le détail.
+
+    Entrées :
+        numero (int) : numéro du tour, pour l'affichage.
+        marie (str) : jeton de connexion de Marie (bénévole), qui crée et
+            supprime la séance et lit la liste des inscrits.
+        jetons (dict str → str) : identifiant de chaque participant et son
+            jeton de connexion.
+    Renvoie : bool, True si le tour est réussi : exactement PLACES
+        inscriptions, de personnes différentes, autant d'inscrits en base,
+        et seulement des refus « complet » ou « déjà inscrit ».
+    Erreurs : arrête le script (sys.exit) si la séance ne peut pas être créée."""
     debut = (datetime.now(timezone.utc) + timedelta(days=30)).replace(microsecond=0).isoformat()
     s, c = appel("POST", "/rest/v1/ateliers", {"titre": TITRE, "categorie": "groupe", "niveau": "tous",
                                                "debut": debut, "duree_minutes": 60, "places": PLACES},
@@ -55,6 +71,12 @@ def un_tour(numero, marie, jetons):
     verrou = threading.Lock()
 
     def inscrire(nom, jeton):
+        """Envoie UNE demande d'inscription ; tourne dans son propre fil.
+
+        Entrées : nom (str), l'identifiant du participant ; jeton (str), son
+            jeton de connexion.
+        Renvoie : rien. Ajoute (nom, code HTTP, message d'erreur) à la liste
+            reponses, protégée par verrou car tous les fils y écrivent."""
         depart.wait()
         s, c = appel("POST", "/rest/v1/rpc/inscrire", {"p_atelier_id": seance}, jeton)
         with verrou:
@@ -83,6 +105,14 @@ def un_tour(numero, marie, jetons):
 
 
 def main():
+    """Connecte les comptes, efface les restes d'un lancement précédent,
+    lance les TOURS tours et affiche le bilan.
+
+    Entrée : aucun paramètre (mots de passe lus dans le .env).
+    Renvoie : rien. Termine le script par sys.exit(0) si tous les tours
+        réussissent, sys.exit(1) sinon.
+    Erreurs : arrête le script (sys.exit) si une variable manque dans le
+        .env ou si une connexion est refusée."""
     env = lire_env()
     manquants = [v for v in [*PARTICIPANTS.values(), "CDC_BENEVOLE_MARIE_MARTIN"] if v not in env]
     if manquants:

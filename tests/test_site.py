@@ -74,11 +74,23 @@ resultats = []
 # --- Outils généraux --------------------------------------------------------------
 
 def verdict(nom, ok, detail=""):
+    """Enregistre le résultat d'un test et l'affiche sur une ligne.
+
+    Entrées :
+        nom (str) : ce que le test vérifie, en une phrase.
+        ok (bool) : True si le test a réussi.
+        detail (str) : précision affichée entre parenthèses ; vide pour rien.
+    Renvoie : rien. Ajoute ok à la liste globale resultats (pour le bilan)."""
     resultats.append(ok)
     print(("  OK    " if ok else "  ECHEC ") + nom + (f"  ({detail})" if detail else ""))
 
 
 def statut_http(url):
+    """Demande une adresse et renvoie le code HTTP de la réponse.
+
+    Entrée : url (str), l'adresse complète, ex. "https://…/ateliers.html".
+    Renvoie : int, le code HTTP (200 si la page existe, 404 sinon…).
+    Erreurs : une coupure de réseau lève urllib.error.URLError."""
     try:
         with urllib.request.urlopen(url) as r:
             return r.status
@@ -87,7 +99,14 @@ def statut_http(url):
 
 
 def nettoyer_par_api(mot_de_passe_marie):
-    """Supprime les séances du test (et leurs inscriptions) via l'API."""
+    """Supprime les séances du test (et leurs inscriptions) via l'API.
+
+    Entrée : mot_de_passe_marie (str), mot de passe du compte bénévole de
+        Marie, seul autorisé à supprimer des séances.
+    Renvoie : rien. Les séances titrées TITRE ou TITRE_MODIFIE sont effacées
+        (aucune erreur s'il n'y en a pas).
+    Erreurs : arrête TOUT le script (sys.exit, via connexion()) si Marie ne
+        peut pas se connecter."""
     marie = connexion("marie.martin", mot_de_passe_marie)
     for titre in (TITRE, TITRE_MODIFIE):
         appel("DELETE", "/rest/v1/ateliers?titre=eq." + urllib.parse.quote(titre), jeton=marie)
@@ -180,10 +199,23 @@ def nettoyer_compte_de_test():
 # --- Outils du navigateur ---------------------------------------------------------
 
 class Etape(Exception):
-    """Une étape n'a pas donné le résultat attendu : on arrête le parcours."""
+    """Une étape n'a pas donné le résultat attendu : on arrête le parcours.
+
+    Levée par les outils ci-dessous (attendre, confirmer_dialogue) et
+    attrapée dans main(), qui compte un échec et prend une capture d'écran.
+    Son texte (str) dit ce qui était attendu."""
 
 
 def ouvrir_navigateur(visible):
+    """Ouvre Chrome, piloté par Selenium.
+
+    Entrée : visible (bool), True pour voir la fenêtre (option --voir),
+        False pour un navigateur caché (headless).
+    Renvoie : webdriver.Chrome, le navigateur piloté, en français, fenêtre
+        de 1280 × 900, avec la lecture de la console activée.
+    Effet de bord : retire du PATH de ce script les dossiers qui contiennent
+        un vieux chromedriver (voir le commentaire ci-dessous).
+    Erreurs : lève WebDriverException si Chrome ne peut pas démarrer."""
     options = webdriver.ChromeOptions()
     if not visible:
         options.add_argument("--headless=new")
@@ -200,6 +232,8 @@ def ouvrir_navigateur(visible):
     return webdriver.Chrome(options=options)
 
 
+# Messages de la console où la CSP a bloqué quelque chose (str), remplis par
+# relever_console() et vérifiés à la fin des parcours.
 blocages_csp = []
 
 
@@ -210,7 +244,12 @@ def relever_console(navigateur):
     Exception voulue : en ligne, Netlify ajoute son badge « Powered by Netlify »
     dans un cadre « about:srcdoc » rempli de code écrit dans la page, que notre
     CSP bloque (choix d'Arnaud : la sécurité avant le badge). Notre code ne
-    crée jamais ce genre de cadre, on ignore donc ces messages-là."""
+    crée jamais ce genre de cadre, on ignore donc ces messages-là.
+
+    Entrée : navigateur (webdriver.Chrome), le navigateur piloté.
+    Renvoie : rien. Ajoute les messages trouvés à la liste globale
+        blocages_csp. La console est vidée à chaque lecture : chaque message
+        n'est donc relevé qu'une fois."""
     for entree in navigateur.get_log("browser"):
         message = entree["message"]
         if "Content Security Policy" in message and not message.startswith("about:srcdoc"):
@@ -218,11 +257,29 @@ def relever_console(navigateur):
 
 
 def page(navigateur, chemin):
+    """Ouvre une page du site testé, après avoir relevé la console de la
+    page précédente (sinon ses messages seraient perdus).
+
+    Entrées :
+        navigateur (webdriver.Chrome) : le navigateur piloté.
+        chemin (str) : page à ouvrir, ex. "ateliers.html" ; "" pour l'accueil.
+    Renvoie : rien."""
     relever_console(navigateur)
     navigateur.get(f"{SITE}/{chemin}")
 
 
 def attendre(navigateur, condition, quoi):
+    """Attend, au plus ATTENTE secondes, qu'une condition soit remplie.
+
+    Entrées :
+        navigateur (webdriver.Chrome) : le navigateur piloté.
+        condition (fonction) : reçoit le navigateur et renvoie une valeur
+            « vraie » quand c'est prêt (ex. l'élément cherché). Elle est
+            réessayée tant qu'elle renvoie une valeur fausse.
+        quoi (str) : ce qu'on attend, pour le message d'erreur.
+    Renvoie : la première valeur « vraie » renvoyée par condition (souvent
+        un élément de la page).
+    Erreurs : lève Etape si le délai est dépassé."""
     try:
         return WebDriverWait(navigateur, ATTENTE).until(lambda n: condition(n))
     except TimeoutException:
@@ -230,57 +287,121 @@ def attendre(navigateur, condition, quoi):
 
 
 def texte_page(navigateur):
+    """Renvoie le texte visible de toute la page affichée.
+
+    Entrée : navigateur (webdriver.Chrome), le navigateur piloté.
+    Renvoie : str, le texte de la balise body (sans le code HTML)."""
     return navigateur.find_element(By.TAG_NAME, "body").text
 
 
 def attendre_texte(navigateur, texte):
+    """Attend qu'un texte apparaisse dans la page.
+
+    Entrées : navigateur (webdriver.Chrome) ; texte (str), le texte attendu
+        (il suffit qu'il soit contenu dans la page).
+    Renvoie : rien.
+    Erreurs : lève Etape si le texte n'apparaît pas à temps."""
     attendre(navigateur, lambda n: texte in texte_page(n), f"le texte « {texte} »")
 
 
 def nom_page(url):
     """Nom de la page, comme nomPage() du site. En ligne, Netlify retire le
-    « .html » des adresses (/seance au lieu de /seance.html) : on le remet."""
+    « .html » des adresses (/seance au lieu de /seance.html) : on le remet.
+
+    Entrée : url (str), adresse complète de la page.
+    Renvoie : str, le nom de la page, ex. "seance.html" ("index.html" pour
+        l'accueil)."""
     chemin = urllib.parse.urlsplit(url).path
     nom = chemin.rsplit("/", 1)[-1] or "index.html"
     return nom if "." in nom else nom + ".html"
 
 
 def sur_la_page(url, attendu):
-    """attendu : « seance.html », « seance.html?id=12 », « espace-benevole.html#seance-12 »…"""
+    """Dit si une adresse correspond à la page attendue, avec ou sans le
+    « .html » que Netlify retire.
+
+    Entrées :
+        url (str) : adresse actuelle du navigateur.
+        attendu (str) : page attendue, éventuellement suivie de « ?… » ou
+            « #… », ex. « seance.html », « seance.html?id=12 »,
+            « espace-benevole.html#seance-12 ». La suite doit figurer dans
+            l'adresse (« #seance- » accepte n'importe quel numéro après).
+    Renvoie : bool, True si c'est la bonne page."""
     page_attendue = attendu.split("?")[0].split("#")[0]
     suite = attendu[len(page_attendue):]
     return nom_page(url) == page_attendue and suite in url
 
 
 def attendre_url(navigateur, attendu):
+    """Attend que le navigateur arrive sur la page attendue.
+
+    Entrées : navigateur (webdriver.Chrome) ; attendu (str), la page, sous la
+        même forme que pour sur_la_page().
+    Renvoie : rien.
+    Erreurs : lève Etape si la page n'est pas atteinte à temps."""
     attendre(navigateur, lambda n: sur_la_page(n.current_url, attendu), f"la page « {attendu} »")
 
 
 def attendre_liste(navigateur):
-    """Attend que la liste des séances soit chargée depuis la base."""
+    """Attend que la liste des séances soit chargée depuis la base (la page
+    met aria-busy="false" sur #liste-seances quand c'est fini).
+
+    Entrée : navigateur (webdriver.Chrome), le navigateur piloté.
+    Renvoie : rien.
+    Erreurs : lève Etape si la liste n'est pas chargée à temps."""
     attendre(navigateur,
              lambda n: n.find_element(By.ID, "liste-seances").get_attribute("aria-busy") == "false",
              "le chargement des séances")
 
 
 def carte(navigateur, id_seance):
-    """La carte de la séance (cherchée à nouveau : la page la redessine souvent)."""
+    """Trouve la carte d'une séance (cherchée à nouveau à chaque appel : la
+    page la redessine souvent, une ancienne référence ne marcherait plus).
+
+    Entrées : navigateur (webdriver.Chrome) ; id_seance (int), le numéro de
+        la séance.
+    Renvoie : WebElement, la carte (balise article « seance-<id> »).
+    Erreurs : lève Etape si la carte n'apparaît pas à temps."""
     return attendre(navigateur, lambda n: n.find_element(By.ID, f"seance-{id_seance}"),
                     f"la carte de la séance {id_seance}")
 
 
 def carte_absente(navigateur, id_seance):
+    """Attend que la liste soit chargée et que la carte d'une séance n'y
+    soit plus (après une désinscription ou une suppression).
+
+    Entrées : navigateur (webdriver.Chrome) ; id_seance (int), le numéro de
+        la séance.
+    Renvoie : rien.
+    Erreurs : lève Etape si la carte est encore là après le délai."""
     attendre_liste(navigateur)
     attendre(navigateur, lambda n: not n.find_elements(By.ID, f"seance-{id_seance}"),
              f"la disparition de la séance {id_seance}")
 
 
 def cliquer_js(navigateur, element):
-    """Clic par JavaScript : pour les boutons radio cachés derrière leur étiquette."""
+    """Clic par JavaScript : pour les boutons radio cachés derrière leur
+    étiquette, que Selenium refuse de cliquer directement.
+
+    Entrées : navigateur (webdriver.Chrome) ; element (WebElement), l'élément
+        à cliquer.
+    Renvoie : rien."""
     navigateur.execute_script("arguments[0].click();", element)
 
 
 def confirmer_dialogue(navigateur, texte_attendu, bouton_oui):
+    """Vérifie le texte de la fenêtre de confirmation ouverte, puis clique
+    sur son bouton d'accord.
+
+    Entrées :
+        navigateur (webdriver.Chrome) : le navigateur piloté.
+        texte_attendu (str) : texte que la fenêtre doit contenir.
+        bouton_oui (str) : texte exact du bouton à cliquer, ex.
+            "Oui, me désinscrire".
+    Renvoie : rien.
+    Erreurs : lève Etape si la fenêtre n'apparaît pas à temps ou si elle ne
+        contient pas texte_attendu ; Selenium lève NoSuchElementException si
+        le bouton n'existe pas."""
     dialogue = attendre(navigateur, lambda n: n.find_element(By.CSS_SELECTOR, "dialog[open]"),
                         "la fenêtre de confirmation")
     contenu = dialogue.text
@@ -290,7 +411,14 @@ def confirmer_dialogue(navigateur, texte_attendu, bouton_oui):
 
 
 def se_connecter(navigateur, identifiant, mot_de_passe):
-    """Remplit le formulaire de connexion (on doit déjà être sur connexion.html)."""
+    """Remplit et envoie le formulaire de connexion, puis attend d'avoir
+    quitté la page de connexion (on doit déjà être sur connexion.html).
+
+    Entrées : navigateur (webdriver.Chrome) ; identifiant (str), ex.
+        "marie.martin" ; mot_de_passe (str).
+    Renvoie : rien.
+    Erreurs : lève Etape si on n'est pas sur connexion.html, ou si la
+        connexion n'aboutit pas à temps (mauvais mot de passe, par exemple)."""
     attendre_url(navigateur, "connexion.html")
     navigateur.find_element(By.ID, "identifiant").send_keys(identifiant)
     navigateur.find_element(By.ID, "mot-de-passe").send_keys(mot_de_passe)
@@ -299,6 +427,13 @@ def se_connecter(navigateur, identifiant, mot_de_passe):
 
 
 def se_deconnecter(navigateur, accord):
+    """Clique sur « Se déconnecter » et vérifie le retour à l'accueil avec
+    le message de confirmation.
+
+    Entrées : navigateur (webdriver.Chrome) ; accord (str), la fin du
+        message attendu selon la civilité, ex. "déconnectée".
+    Renvoie : rien.
+    Erreurs : lève Etape si l'accueil ou le message n'apparaît pas à temps."""
     navigateur.find_element(By.ID, "bouton-deconnexion").click()
     attendre_url(navigateur, "index.html")
     attendre_texte(navigateur, f"Vous êtes bien {accord}.")
@@ -307,6 +442,15 @@ def se_deconnecter(navigateur, accord):
 # --- Les parcours -------------------------------------------------------------------
 
 def visiteur(navigateur, mots_de_passe):
+    """Parcours 1 : ce que voit et ne peut pas faire une personne sans compte
+    (liste des séances, « Mon espace » refusé, mauvais mot de passe).
+
+    Entrées :
+        navigateur (webdriver.Chrome) : le navigateur piloté.
+        mots_de_passe (dict str → str) : non utilisé par ce parcours (gardé
+            pour que tous les parcours se lancent de la même façon).
+    Renvoie : rien. Chaque contrôle ajoute son verdict au bilan.
+    Erreurs : lève Etape si une page ne réagit pas à temps."""
     print("=== 1. Visiteur (sans compte) ===")
     page(navigateur, "ateliers.html")
     attendre_liste(navigateur)
@@ -330,6 +474,16 @@ def visiteur(navigateur, mots_de_passe):
 
 
 def benevole_cree_et_modifie(navigateur, mots_de_passe):
+    """Parcours 2 : Marie (bénévole) se connecte, crée la séance du test
+    dans 30 jours (2 places), vérifie son affichage, la modifie (1 place),
+    puis se déconnecte.
+
+    Entrées :
+        navigateur (webdriver.Chrome) : le navigateur piloté.
+        mots_de_passe (dict str → str) : identifiant → mot de passe ; seul
+            « marie.martin » est utilisé.
+    Renvoie : int, le numéro de la séance créée (utilisé par les parcours 3 et 4).
+    Erreurs : lève Etape si une page ne réagit pas à temps."""
     print("\n=== 2. Bénévole (Marie) : créer et modifier une séance ===")
     page(navigateur, "connexion.html")
     se_connecter(navigateur, "marie.martin", mots_de_passe["marie.martin"])
@@ -390,6 +544,17 @@ def benevole_cree_et_modifie(navigateur, mots_de_passe):
 
 
 def participante(navigateur, mots_de_passe, id_seance):
+    """Parcours 3 : Jeanne s'inscrit à la séance du test (depuis un lien
+    visiteur), s'en désinscrit, s'y réinscrit, se voit refuser l'espace
+    bénévole, puis un visiteur voit la séance complète.
+
+    Entrées :
+        navigateur (webdriver.Chrome) : le navigateur piloté.
+        mots_de_passe (dict str → str) : identifiant → mot de passe ; seul
+            « jeanne.dupont » est utilisé.
+        id_seance (int) : la séance créée par le parcours 2.
+    Renvoie : rien. Jeanne reste inscrite à la fin (le parcours 4 en a besoin).
+    Erreurs : lève Etape si une page ne réagit pas à temps."""
     print("\n=== 3. Participante (Jeanne) : inscription et désinscription ===")
     page(navigateur, "ateliers.html")
     lien = carte(navigateur, id_seance).find_element(By.CSS_SELECTOR, "a.bouton-principal")
@@ -429,6 +594,17 @@ def participante(navigateur, mots_de_passe, id_seance):
 
 
 def benevole_inscrits_et_suppression(navigateur, mots_de_passe, id_seance):
+    """Parcours 4 : Marie voit la séance complète et la liste des inscrits
+    (Jeanne, avec son téléphone), puis supprime la séance après une alerte
+    qui annonce 1 inscrite.
+
+    Entrées :
+        navigateur (webdriver.Chrome) : le navigateur piloté.
+        mots_de_passe (dict str → str) : identifiant → mot de passe ; seul
+            « marie.martin » est utilisé.
+        id_seance (int) : la séance créée par le parcours 2.
+    Renvoie : rien. La séance n'existe plus à la fin.
+    Erreurs : lève Etape si une page ne réagit pas à temps."""
     print("\n=== 4. Bénévole (Marie) : liste des inscrits et suppression ===")
     page(navigateur, "connexion.html")
     se_connecter(navigateur, "marie.martin", mots_de_passe["marie.martin"])
@@ -452,6 +628,12 @@ def benevole_inscrits_et_suppression(navigateur, mots_de_passe, id_seance):
 
 
 def telephone(navigateur):
+    """Parcours 5 : affichage sur un écran de téléphone (400 × 850). Le menu
+    doit être replié derrière un bouton « Menu », puis se déplier.
+
+    Entrée : navigateur (webdriver.Chrome), le navigateur piloté.
+    Renvoie : rien. La fenêtre reprend sa taille normale (1280 × 900) à la fin.
+    Erreurs : lève Etape si une page ne réagit pas à temps."""
     print("\n=== 5. Affichage sur téléphone ===")
     navigateur.set_window_size(400, 850)
     page(navigateur, "index.html")
@@ -471,7 +653,11 @@ def message_sous_le_champ(navigateur, id_champ):
     """Texte du message d'erreur affiché sous un champ (vide s'il est caché).
 
     Chaque champ du formulaire a sa zone d'erreur « <id>-erreur » (voir
-    creer-compte.html), remplie par erreurChamp() dans outils.js."""
+    creer-compte.html), remplie par erreurChamp() dans outils.js.
+
+    Entrées : navigateur (webdriver.Chrome) ; id_champ (str), l'id du
+        champ, ex. "telephone".
+    Renvoie : str, le texte du message, ou "" si la zone est cachée."""
     zone = navigateur.find_element(By.ID, f"{id_champ}-erreur")
     return zone.text if zone.is_displayed() else ""
 
@@ -483,7 +669,11 @@ def coller(navigateur, element, texte):
     pareil : la page reformate le champ à chaque caractère, donc « +33 » tapé
     à la main ne passe pas par le même chemin que « +33 6 12… » collé depuis
     un répertoire. On remplit donc le champ par JavaScript, puis on prévient
-    la page avec l'événement « input », comme le fait un vrai collage."""
+    la page avec l'événement « input », comme le fait un vrai collage.
+
+    Entrées : navigateur (webdriver.Chrome) ; element (WebElement), le champ ;
+        texte (str), le texte « collé » (il remplace le contenu du champ).
+    Renvoie : rien."""
     navigateur.execute_script(
         "arguments[0].value = arguments[1];"
         "arguments[0].dispatchEvent(new Event('input', { bubbles: true }));",
@@ -492,7 +682,14 @@ def coller(navigateur, element, texte):
 
 def remplir_formulaire_compte(navigateur, identifiant, mot_de_passe):
     """Remplit tout le formulaire « Créer mon compte » avec des valeurs valides,
-    sauf l'identifiant et le mot de passe, choisis par l'appelant."""
+    sauf l'identifiant et le mot de passe, choisis par l'appelant.
+    Valeurs fixes : Madame, « Test Automatique », téléphone tapé 0600000000
+    (la page le met en forme : 06 00 00 00 00).
+
+    Entrées : navigateur (webdriver.Chrome), sur la page creer-compte.html ;
+        identifiant (str) ; mot_de_passe (str).
+    Renvoie : rien. Le formulaire n'est pas envoyé (c'est à l'appelant de
+        cliquer sur le bouton)."""
     cliquer_js(navigateur, navigateur.find_element(By.CSS_SELECTOR, "input[name=civilite][value=madame]"))
     for id_champ, valeur in (("prenom", "Test"), ("nom", "Automatique"),
                              ("telephone", "0600000000"),

@@ -25,6 +25,10 @@ from datetime import datetime, timedelta, timezone
 
 from outils_test import appel, connexion, lire_env, message
 
+# Ce script n'a pas de fonction main() : il s'exécute de haut en bas, section
+# par section. Seuls verdict() et seances() sont des fonctions.
+
+# Comptes fictifs utilisés, avec la variable du .env qui contient leur mot de passe.
 COMPTES = {
     "marie.martin": "CDC_BENEVOLE_MARIE_MARTIN",
     "jeanne.dupont": "CDC_PARTICIPANT_JEANNE_DUPONT",
@@ -33,6 +37,7 @@ COMPTES = {
     "tricheur": "CDC_PARTICIPANT_TRICHEUR",
 }
 
+# Un booléen par test (True = réussi), rempli par verdict() pour le bilan final.
 resultats = []
 
 # Affiche correctement les accents dans le terminal Windows.
@@ -43,11 +48,25 @@ if hasattr(sys.stdout, "reconfigure"):
 # --- Outils -----------------------------------------------------------------
 
 def verdict(nom, ok, detail=""):
+    """Enregistre le résultat d'un test et l'affiche sur une ligne.
+
+    Entrées :
+        nom (str) : ce que le test vérifie, en une phrase.
+        ok (bool) : True si le test a réussi.
+        detail (str) : précision affichée entre parenthèses ; vide pour rien.
+    Renvoie : rien. Ajoute ok à la liste globale resultats (pour le bilan)."""
     resultats.append(ok)
     print(("  OK    " if ok else "  ECHEC ") + nom + (f"  ({detail})" if detail else ""))
 
 
 def seances(jeton=None):
+    """Lit les séances à venir, comme la page Ateliers du site.
+
+    Entrée : jeton (str | None), jeton de connexion ; None pour lire en
+        visiteur (deja_inscrit vaut alors toujours False).
+    Renvoie : list de dict, une séance par élément (colonnes de la fonction
+        SQL ateliers_a_venir()). En cas d'erreur de l'API, renvoie la
+        réponse d'erreur à la place (dict ou str)."""
     return appel("POST", "/rest/v1/rpc/ateliers_a_venir", {}, jeton)[1]
 
 
