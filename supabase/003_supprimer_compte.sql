@@ -25,6 +25,13 @@
 --     (Authentication > Users) : le site n'a pas de fonction pour cela.
 -- =============================================================================
 
+-- supprimer_mon_compte() : efface le compte de la personne connectée.
+--   Entrée  : aucun paramètre (le compte visé est toujours auth.uid()).
+--   Renvoie : void (rien). Appelée par l'API, la réponse est un code 204.
+--   Erreurs : 'CONNEXION_REQUISE' si personne n'est connecté,
+--             'COMPTE_BENEVOLE' si le compte est celui d'un bénévole.
+--             Ces deux textes sont des codes que le site devra reconnaître
+--             le jour où un bouton appellera cette fonction.
 create function public.supprimer_mon_compte()
 returns void
 language plpgsql

@@ -127,7 +127,13 @@ def nettoyer_compte_de_test():
     En temps normal, le parcours « Création de compte » l'a déjà effacé et
     compte_de_test est vide : il n'y a rien à faire. Sinon (script arrêté en
     route), on tente l'effacement. S'il échoue, on ne se tait pas : le test
-    est compté en échec et l'identifiant à effacer à la main est affiché."""
+    est compté en échec et l'identifiant à effacer à la main est affiché.
+
+    Entrée : aucun paramètre. La fonction lit la variable globale
+    compte_de_test (dict : « identifiant » et « mot_de_passe », en str).
+    Renvoie : rien.
+    Effets de bord : vide compte_de_test après un effacement réussi (204) ;
+    en cas d'échec, ajoute un verdict en échec au bilan (liste resultats)."""
     if not compte_de_test:
         return
     identifiant = compte_de_test["identifiant"]
@@ -135,10 +141,19 @@ def nettoyer_compte_de_test():
     if statut == 204:
         print(f"        Compte de test effacé au nettoyage : {identifiant}")
         compte_de_test.clear()
+    elif statut is None:
+        # La connexion avec ce compte est refusée : il n'existe pas. Le cas
+        # habituel est une création qui a échoué avant d'aboutir (compte_de_test
+        # est rempli juste AVANT l'envoi du formulaire). Rien n'est resté en
+        # base, ce n'est donc pas un échec du nettoyage.
+        print(f"        Compte de test introuvable, rien à effacer : {identifiant} "
+              "(la création a sans doute échoué)")
+        compte_de_test.clear()
     else:
         verdict("nettoyage du compte de test", False,
                 f"« {identifiant} » est peut-être resté en base (code {statut}) : "
                 "l'effacer dans Supabase, Authentication > Users")
+
 
 # --- Outils du navigateur ---------------------------------------------------------
 
@@ -466,6 +481,21 @@ def remplir_formulaire_compte(nav, identifiant, mot_de_passe):
 
 
 def creation_de_compte(nav):
+    """Parcours 6 : teste la page « Créer mon compte » de bout en bout.
+
+    Vérifie les messages d'erreur du formulaire, la mise en forme du
+    téléphone, l'aperçu de l'identifiant, le refus d'un identifiant déjà pris,
+    puis crée un vrai compte participant et l'efface avec la fonction SQL
+    supprimer_mon_compte().
+
+    Entrée : nav (webdriver.Chrome), le navigateur piloté par le script.
+    Renvoie : rien. Chaque contrôle ajoute son verdict au bilan.
+    Effets de bord : remplit la variable globale compte_de_test pendant la
+    création, puis la vide une fois le compte effacé.
+    Erreurs : lève Etape si une page ne réagit pas à temps (via attendre).
+    Si la fonction SQL est absente de la base (réponse 404), le parcours
+    s'arrête sans lever d'erreur, après un verdict en échec, pour ne pas
+    créer un compte qu'il ne saurait pas effacer."""
     print("\n=== 6. Création de compte ===")
 
     # --- a) Formulaire envoyé vide : un message sous chaque champ ------------------
@@ -592,6 +622,15 @@ def creation_de_compte(nav):
 # --- Programme principal ------------------------------------------------------------
 
 def main():
+    """Lance tous les parcours, nettoie la base et affiche le bilan.
+
+    Entrée : aucun paramètre. La fonction lit la ligne de commande (sys.argv) :
+    une adresse de site facultative (sinon le site en ligne) et l'option
+    --voir pour afficher le navigateur.
+    Renvoie : rien. Termine le script par sys.exit(0) si tous les tests
+    réussissent, sys.exit(1) sinon (utile pour un lancement automatique).
+    Le bloc « finally » ferme le navigateur et efface ce que le test a créé
+    (compte de test, puis séances), même si un parcours s'est arrêté en route."""
     global SITE
     arguments = [a for a in sys.argv[1:] if not a.startswith("--")]
     if arguments:
