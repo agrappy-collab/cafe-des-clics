@@ -140,8 +140,9 @@ function lireFormulaire() {
 // Envoi du formulaire : vérification, création du compte dans Supabase,
 // puis redirection (connectée) vers la page prévue, avec un message
 // d'accueil. Cas qui ne devrait pas arriver : sans session ouverte après la
-// création, la personne est envoyée vers la page de connexion. Les erreurs connues (identifiant pris, mot de passe trop
-// faible) s'affichent sous le champ concerné, les autres en haut de page.
+// création, la personne est envoyée vers la page de connexion. Les erreurs
+// connues (identifiant pris, mot de passe trop faible) s'affichent sous le
+// champ concerné, les autres en haut de page.
 formulaire.addEventListener('submit', async (evenement) => {
   evenement.preventDefault();
   effacerMessage(zoneMessage);
